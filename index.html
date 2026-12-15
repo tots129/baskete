@@ -1,0 +1,2534 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#070b14">
+    <meta name="description" content="Jogue HOOPS 3D PRO grátis online! Simulador de basquete 3D com times licenciados da NBA, NBB Caixa, Seleções FIBA, Modo Carreira MyCAREER, Multiplayer Local e Online em tempo real.">
+    <meta name="keywords" content="jogo de basquete 3d, basquete online gratis, nba 3d, nbb jogo, hoops 3d pro, basquete mobile, modo carreira basquete">
+    <meta name="robots" content="index, follow">
+    <meta property="og:title" content="HOOPS 3D PRO • Basquete 3D NBA, NBB, Seleções & Online">
+    <meta property="og:description" content="Entre em quadra no HOOPS 3D PRO com elencos oficiais da NBA, NBB e Seleções, narração em português, Modo Carreira e Multiplayer Online!">
+    <meta property="og:type" content="website">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏀</text></svg>">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "VideoGame",
+      "name": "HOOPS 3D PRO",
+      "genre": ["Sports", "Basketball", "Simulation"],
+      "gamePlatform": ["Web Browser", "Mobile Web", "iOS", "Android"],
+      "inLanguage": "pt-BR",
+      "description": "Simulador de Basquete 3D com times da NBA, NBB, Seleções Nacionais, Modo Carreira MyCAREER, Narração em Português e Modo Online."
+    }
+    </script>
+    <title>HOOPS 3D PRO • NBA, NBB, Seleções, Carreira & Online</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Teko:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #070b14;
+            font-family: 'Inter', sans-serif;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .font-sport { font-family: 'Teko', sans-serif; }
+        .fifa-glass {
+            background: linear-gradient(145deg, rgba(15, 23, 42, 0.9), rgba(9, 14, 28, 0.96));
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+        }
+        .btn-kickoff {
+            background: linear-gradient(135deg, #10b981 0%, #059669 50%, #047857 100%);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.45);
+            transition: transform 0.15s ease, filter 0.15s ease;
+        }
+        .btn-kickoff:hover { filter: brightness(1.08); transform: translateY(-1px); }
+        .btn-kickoff:active { transform: scale(0.97); }
+        .safe-top { padding-top: max(0.75rem, env(safe-area-inset-top)); }
+        .safe-bottom { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+        .safe-sides {
+            padding-left: max(0.75rem, env(safe-area-inset-left));
+            padding-right: max(0.75rem, env(safe-area-inset-right));
+        }
+        #game-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            z-index: 1;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 30px rgba(245, 158, 11, 0.5); }
+            50% { transform: scale(1.04); box-shadow: 0 0 55px rgba(245, 158, 11, 0.85); }
+        }
+        .pulse-start { animation: pulseGlow 2.2s infinite ease-in-out; }
+    </style>
+</head>
+<body class="text-white">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- ========================================================= -->
+    <!-- TELA 0: TELA INICIAL (SPLASH / CAPA ESTILO NBA 2K)         -->
+    <!-- ========================================================= -->
+    <div id="splash-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-between p-6 safe-top safe-bottom safe-sides bg-gradient-to-b from-slate-950/75 via-slate-950/55 to-slate-950/90 backdrop-blur-[3px]">
+        <div class="w-full max-w-5xl flex items-center justify-between">
+            <div class="flex items-center gap-2 bg-white/10 border border-white/15 px-3 py-1.5 rounded-full text-[11px] font-bold tracking-wider uppercase text-amber-300">
+                <span>🏆</span> EDIÇÃO LICENCIADA 2026
+            </div>
+            <div class="flex items-center gap-1.5 text-[11px] font-bold text-slate-300">
+                <span class="px-2.5 py-1 rounded-full bg-blue-600/30 border border-blue-400/30">NBA</span>
+                <span class="px-2.5 py-1 rounded-full bg-emerald-600/30 border border-emerald-400/30">NBB</span>
+                <span class="px-2.5 py-1 rounded-full bg-amber-600/30 border border-amber-400/30">FIBA</span>
+            </div>
+        </div>
+
+        <div class="text-center max-w-2xl flex flex-col items-center gap-4 my-auto">
+            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-gradient-to-br from-orange-500 via-amber-500 to-red-600 flex items-center justify-center text-5xl sm:text-6xl shadow-2xl border-2 border-white/30">
+                🏀
+            </div>
+            <div>
+                <p class="text-xs sm:text-sm font-extrabold uppercase tracking-[0.28em] text-amber-400 mb-1">
+                    SIMULADOR DE BASQUETE 3D
+                </p>
+                <h1 class="font-sport text-6xl sm:text-8xl font-extrabold uppercase tracking-tight leading-none text-white drop-shadow-[0_6px_24px_rgba(0,0,0,0.85)]">
+                    HOOPS 3D <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-orange-500">PRO</span>
+                </h1>
+                <p class="text-xs sm:text-sm text-slate-200 max-w-md mx-auto mt-2 leading-relaxed">
+                    Jogue com elencos oficiais da <strong>NBA</strong>, <strong>NBB</strong> e <strong>Seleções Nacionais</strong>, construa sua lenda no <strong>MyCAREER</strong> ou desafie jogadores no <strong>Modo Online</strong>.
+                </p>
+            </div>
+
+            <button onclick="enterMainMenu()" class="pulse-start mt-3 px-10 py-4 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-red-600 text-white font-sport text-3xl sm:text-4xl font-extrabold uppercase tracking-wider border border-white/30 cursor-pointer">
+                ▶ TOQUE PARA INICIAR
+            </button>
+        </div>
+
+        <div class="w-full max-w-4xl grid grid-cols-3 gap-2 sm:gap-4 text-center text-[11px] sm:text-xs">
+            <div class="fifa-glass rounded-2xl p-2.5 sm:p-3">
+                <div class="text-lg">📱</div>
+                <div class="font-bold text-white">Câmera Mobile Pro</div>
+                <div class="text-slate-400 text-[10px]">Foco dinâmico na quadra</div>
+            </div>
+            <div class="fifa-glass rounded-2xl p-2.5 sm:p-3">
+                <div class="text-lg">🎙️</div>
+                <div class="font-bold text-white">Narração Ao Vivo</div>
+                <div class="text-slate-400 text-[10px]">Voz em Português PT-BR</div>
+            </div>
+            <div class="fifa-glass rounded-2xl p-2.5 sm:p-3">
+                <div class="text-lg">🌐</div>
+                <div class="font-bold text-white">Online & MyCAREER</div>
+                <div class="text-slate-400 text-[10px]">Salas & Carreira Pro</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- TELA 1: MENU PRINCIPAL (FIFA STYLE / CARREIRA / ONLINE)   -->
+    <!-- ========================================================= -->
+    <div id="menu-overlay" class="hidden fixed inset-0 z-30 overflow-y-auto bg-gradient-to-b from-slate-950/90 via-slate-950/80 to-slate-950/95 flex flex-col justify-between p-3 sm:p-5 safe-top safe-bottom safe-sides">
+        <header class="max-w-7xl w-full mx-auto flex flex-col md:flex-row items-center justify-between gap-3 pb-2 border-b border-white/10">
+            <div class="flex items-center gap-3">
+                <button onclick="backToSplash()" title="Tela Inicial" class="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-lg border border-white/15 cursor-pointer">
+                    🏠
+                </button>
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center text-xl shadow-lg border border-white/25">
+                    🏀
+                </div>
+                <div class="flex flex-col">
+                    <h1 class="font-sport text-2xl sm:text-3xl font-bold tracking-wider leading-none text-white">
+                        HOOPS 3D <span class="text-amber-400">PRO</span>
+                    </h1>
+                    <span class="text-[10px] uppercase tracking-widest text-slate-400 font-semibold">NBA • NBB • Seleções • MyCAREER • Online</span>
+                </div>
+            </div>
+
+            <!-- Navegação de Modos -->
+            <div class="flex flex-wrap justify-center gap-1.5 bg-slate-900/90 p-1.5 rounded-2xl border border-white/10">
+                <button id="tab-kickoff" onclick="switchMainMode('kickoff')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold uppercase tracking-wide bg-amber-500 text-slate-950 shadow cursor-pointer">
+                    ⚡ Jogo Rápido
+                </button>
+                <button id="tab-career" onclick="switchMainMode('career')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold uppercase tracking-wide text-slate-300 hover:text-white cursor-pointer">
+                    🌟 Modo Carreira
+                </button>
+                <button id="tab-multiplayer" onclick="switchMainMode('multiplayer')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold uppercase tracking-wide text-slate-300 hover:text-white cursor-pointer">
+                    🌐 Multiplayer / Online
+                </button>
+                <button id="tab-dynasty" onclick="switchMainMode('dynasty')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold uppercase tracking-wide text-slate-300 hover:text-white cursor-pointer">
+                    💎 Hoops Dynasty
+                </button>
+                <button onclick="openAppSettings()" class="px-3 py-2 rounded-xl text-xs font-extrabold uppercase tracking-wide bg-white/10 text-slate-200 hover:bg-white/20 cursor-pointer">
+                    ⚙️
+                </button>
+            </div>
+        </header>
+
+        <!-- SUB-TELA A: SELEÇÃO DE TIMES ESTILO FIFA (JOGO RÁPIDO) -->
+        <main id="panel-kickoff" class="max-w-7xl w-full mx-auto my-auto py-3 flex flex-col gap-3">
+            <!-- Filtro de Liga -->
+            <div class="flex flex-wrap items-center justify-center gap-2">
+                <button id="league-nba" onclick="setLeague('NBA')" class="px-4 py-1.5 rounded-full text-xs font-extrabold uppercase bg-blue-600 text-white border border-blue-400/50 shadow cursor-pointer">
+                    🇺🇸 NBA Oficial
+                </button>
+                <button id="league-nbb" onclick="setLeague('NBB')" class="px-4 py-1.5 rounded-full text-xs font-extrabold uppercase bg-slate-800 text-slate-300 border border-white/10 cursor-pointer">
+                    🇧🇷 NBB Caixa
+                </button>
+                <button id="league-selecoes" onclick="setLeague('SELECOES')" class="px-4 py-1.5 rounded-full text-xs font-extrabold uppercase bg-slate-800 text-slate-300 border border-white/10 cursor-pointer">
+                    🌎 Seleções FIBA
+                </button>
+                <button onclick="randomizeMatchup()" class="px-3.5 py-1.5 rounded-full text-xs font-bold uppercase bg-white/10 hover:bg-white/20 text-amber-300 border border-amber-400/30 cursor-pointer">
+                    🎲 Aleatório
+                </button>
+            </div>
+
+            <!-- Cards Casa vs Visitante -->
+            <div class="grid grid-cols-1 lg:grid-cols-11 gap-3 items-stretch">
+                <!-- CASA (VOCÊ) -->
+                <div class="lg:col-span-5 fifa-glass rounded-3xl p-4 flex flex-col justify-between gap-3">
+                    <div class="flex items-center justify-between">
+                        <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-[11px] font-extrabold uppercase">CASA • VOCÊ (P1)</span>
+                        <span id="home-league-badge" class="text-[11px] font-bold text-slate-400 uppercase">NBA</span>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2">
+                        <button onclick="cycleTeam('home', -1)" class="w-11 h-11 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 text-xl font-black cursor-pointer">◀</button>
+                        <div class="flex flex-col items-center text-center">
+                            <div id="home-crest" class="w-20 h-20 rounded-2xl flex items-center justify-center shadow-xl mb-1.5"></div>
+                            <h2 id="home-name" class="font-sport text-3xl font-bold uppercase leading-none">Los Angeles Lakers</h2>
+                            <div id="home-stars" class="text-amber-400 text-sm tracking-widest mt-0.5">★★★★★</div>
+                        </div>
+                        <button onclick="cycleTeam('home', 1)" class="w-11 h-11 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 text-xl font-black cursor-pointer">▶</button>
+                    </div>
+
+                    <!-- Atributos & Trio Titular -->
+                    <div class="bg-slate-950/60 rounded-2xl p-3 space-y-2 border border-white/5">
+                        <div class="grid grid-cols-4 gap-2 text-center text-xs">
+                            <div class="bg-white/5 rounded-xl p-1.5">
+                                <div class="text-[10px] text-slate-400">OVR</div>
+                                <div id="home-ovr" class="font-sport text-2xl font-bold text-amber-400">94</div>
+                            </div>
+                            <div class="bg-white/5 rounded-xl p-1.5">
+                                <div class="text-[10px] text-slate-400">ATA</div>
+                                <div id="home-atk" class="font-sport text-2xl font-bold text-emerald-400">95</div>
+                            </div>
+                            <div class="bg-white/5 rounded-xl p-1.5">
+                                <div class="text-[10px] text-slate-400">DEF</div>
+                                <div id="home-def" class="font-sport text-2xl font-bold text-sky-400">91</div>
+                            </div>
+                            <div class="bg-white/5 rounded-xl p-1.5">
+                                <div class="text-[10px] text-slate-400">3PT</div>
+                                <div id="home-3pt" class="font-sport text-2xl font-bold text-orange-400">92</div>
+                            </div>
+                        </div>
+                        <div id="home-roster" class="text-[11px] text-slate-300 text-center font-semibold truncate">
+                            #23 LeBron James • #3 Anthony Davis • #15 Austin Reaves
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CENTRO VS & BOTÃO JOGAR -->
+                <div class="lg:col-span-1 flex lg:flex-col items-center justify-center gap-2 py-1">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center font-sport text-2xl font-black text-slate-950 shadow-lg">
+                        VS
+                    </div>
+                </div>
+
+                <!-- VISITANTE (CPU) -->
+                <div class="lg:col-span-5 fifa-glass rounded-3xl p-4 flex flex-col justify-between gap-3">
+                    <div class="flex items-center justify-between">
+                        <span class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 text-[11px] font-extrabold uppercase">VISITANTE • CPU</span>
+                        <span id="away-league-badge" class="text-[11px] font-bold text-slate-400 uppercase">NBA</span>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2">
+                        <button onclick="cycleTeam('away', -1)" class="w-11 h-11 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 text-xl font-black cursor-pointer">◀</button>
+                        <div class="flex flex-col items-center text-center">
+                            <div id="away-crest" class="w-20 h-20 rounded-2xl flex items-center justify-center shadow-xl mb-1.5"></div>
+                            <h2 id="away-name" class="font-sport text-3xl font-bold uppercase leading-none">Boston Celtics</h2>
+                            <div id="away-stars" class="text-amber-400 text-sm tracking-widest mt-0.5">★★★★★</div>
+                        </div>
+                        <button onclick="cycleTeam('away', 1)" class="w-11 h-11 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 text-xl font-black cursor-pointer">▶</button>
+                    </div>
+
+                    <!-- Atributos & Trio Titular -->
+                    <div class="bg-slate-950/60 rounded-2xl p-3 space-y-2 border border-white/5">
+                        <div class="grid grid-cols-4 gap-2 text-center text-xs">
+                            <div class="bg-white/5 rounded-xl p-1.5">
+                                <div class="text-[10px] text-slate-400">OVR</div>
+                                <div id="away-ovr" class="font-sport text-2xl font-bold text-amber-400">96</div>
+                            </div>
+                            <div class="bg-white/5 rounded-xl p-1.5">
+                                <div class="text-[10px] text-slate-400">ATA</div>
+                                <div id="away-atk" class="font-sport text-2xl font-bold text-emerald-400">96</div>
+                            </div>
+                            <div class="bg-white/5 rounded-xl p-1.5">
+                                <div class="text-[10px] text-slate-400">DEF</div>
+                                <div id="away-def" class="font-sport text-2xl font-bold text-sky-400">95</div>
+                            </div>
+                            <div class="bg-white/5 rounded-xl p-1.5">
+                                <div class="text-[10px] text-slate-400">3PT</div>
+                                <div id="away-3pt" class="font-sport text-2xl font-bold text-orange-400">97</div>
+                            </div>
+                        </div>
+                        <div id="away-roster" class="text-[11px] text-slate-300 text-center font-semibold truncate">
+                            #0 Jayson Tatum • #7 Jaylen Brown • #8 Kristaps Porzingis
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="max-w-xl w-full mx-auto pt-1">
+                <button onclick="startMatch()" class="btn-kickoff w-full py-3.5 rounded-2xl font-sport text-2xl sm:text-3xl font-extrabold uppercase tracking-wider text-white cursor-pointer">
+                    🏀 JOGAR PARTIDA AGORA
+                </button>
+            </div>
+        </main>
+
+        <!-- SUB-TELA B: MODO CARREIRA (MyCAREER PRO) -->
+        <main id="panel-career" class="hidden max-w-6xl w-full mx-auto my-auto py-3 grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <!-- Coluna 1: Perfil & Arquétipo -->
+            <div class="fifa-glass rounded-3xl p-4 flex flex-col gap-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold uppercase text-amber-400">🌟 Seu Atleta MyCAREER</span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-xs font-extrabold">OVR <span id="career-ovr">78</span></span>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <input id="career-name-input" type="text" value="Seu Craque" maxlength="16" onchange="updateCareerProfile()" class="col-span-2 bg-slate-900 border border-white/15 rounded-xl px-3 py-2 text-xs font-bold text-white" placeholder="Nome do Jogador">
+                    <input id="career-num-input" type="number" value="10" min="0" max="99" onchange="updateCareerProfile()" class="bg-slate-900 border border-white/15 rounded-xl px-2 py-2 text-xs font-bold text-center text-amber-300">
+                </div>
+                <div>
+                    <label class="text-[10px] uppercase font-bold text-slate-400 block mb-1">Arquétipo / Estilo de Jogo</label>
+                    <select id="career-archetype" onchange="updateCareerProfile()" class="w-full bg-slate-900 border border-white/15 rounded-xl px-3 py-2 text-xs font-bold text-white">
+                        <option value="sharpshooter">🎯 Arremessador 3PT (Badge: Chute Profundo)</option>
+                        <option value="slasher">⚡ Slasher Enterradas (Badge: Posterizador)</option>
+                        <option value="lockdown">🛡️ Maestro Defesa (Badge: Ladrão de Bolas)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="text-[10px] uppercase font-bold text-slate-400 block mb-1">Franquia Atual</label>
+                    <select id="career-team-select" onchange="updateCareerProfile()" class="w-full bg-slate-900 border border-white/15 rounded-xl px-3 py-2 text-xs font-bold text-white"></select>
+                </div>
+                <div class="bg-slate-950/70 rounded-2xl p-3 flex justify-between items-center text-xs">
+                    <div>
+                        <div class="text-slate-400 text-[10px]">SALDO VC</div>
+                        <div id="career-vc" class="font-sport text-2xl font-bold text-amber-400">1.500 VC</div>
+                    </div>
+                    <div>
+                        <div class="text-slate-400 text-[10px]">FÃS</div>
+                        <div id="career-fans" class="font-sport text-2xl font-bold text-sky-400">12.400</div>
+                    </div>
+                    <div>
+                        <div class="text-slate-400 text-[10px]">TEMPORADA</div>
+                        <div id="career-record" class="font-sport text-2xl font-bold text-emerald-400">0V - 0D</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Coluna 2: Evolução de Atributos -->
+            <div class="fifa-glass rounded-3xl p-4 flex flex-col justify-between gap-3">
+                <span class="text-xs font-extrabold uppercase text-emerald-400">⚡ Evoluir Atributos (300 VC)</span>
+                <div class="space-y-2.5 text-xs">
+                    <div class="bg-slate-900/90 p-2.5 rounded-xl flex items-center justify-between">
+                        <div>
+                            <div class="font-bold">🎯 Arremesso 3PT</div>
+                            <div class="text-amber-300 font-extrabold">Nível <span id="stat-3pt">78</span></div>
+                        </div>
+                        <button onclick="upgradeCareerStat('threePt')" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-extrabold cursor-pointer">+3 (300 VC)</button>
+                    </div>
+                    <div class="bg-slate-900/90 p-2.5 rounded-xl flex items-center justify-between">
+                        <div>
+                            <div class="font-bold">🔥 Enterrada & Bandeja</div>
+                            <div class="text-amber-300 font-extrabold">Nível <span id="stat-dunk">79</span></div>
+                        </div>
+                        <button onclick="upgradeCareerStat('dunk')" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-extrabold cursor-pointer">+3 (300 VC)</button>
+                    </div>
+                    <div class="bg-slate-900/90 p-2.5 rounded-xl flex items-center justify-between">
+                        <div>
+                            <div class="font-bold">⚡ Velocidade & Drible</div>
+                            <div class="text-amber-300 font-extrabold">Nível <span id="stat-spd">80</span></div>
+                        </div>
+                        <button onclick="upgradeCareerStat('speed')" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-extrabold cursor-pointer">+3 (300 VC)</button>
+                    </div>
+                    <div class="bg-slate-900/90 p-2.5 rounded-xl flex items-center justify-between">
+                        <div>
+                            <div class="font-bold">🛡️ Defesa & Roubo</div>
+                            <div class="text-amber-300 font-extrabold">Nível <span id="stat-def">76</span></div>
+                        </div>
+                        <button onclick="upgradeCareerStat('defense')" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-extrabold cursor-pointer">+3 (300 VC)</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Coluna 3: Próximo Jogo & Convocação Seleção -->
+            <div class="fifa-glass rounded-3xl p-4 flex flex-col justify-between gap-3">
+                <div class="space-y-2">
+                    <span class="text-xs font-extrabold uppercase text-sky-400">📅 Agenda da Temporada</span>
+                    <div class="bg-slate-950/70 rounded-2xl p-3 border border-white/10">
+                        <div class="text-[10px] uppercase text-slate-400">PRÓXIMO CONFRONTO (JOGO <span id="career-game-num">1</span>/12)</div>
+                        <div id="career-next-opponent" class="font-sport text-2xl font-bold text-white mt-0.5">vs Golden State Warriors</div>
+                        <div class="text-[11px] text-amber-300 mt-1">💼 Meta Patrocínio: Marque 6+ pts (+450 VC)</div>
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <button onclick="startCareerMatch()" class="btn-kickoff w-full py-3 rounded-2xl font-sport text-2xl font-extrabold uppercase text-white cursor-pointer">
+                        🏀 JOGAR PRÓXIMA PARTIDA
+                    </button>
+                    <button onclick="playNationalTeamMatch()" class="w-full py-2.5 rounded-2xl bg-gradient-to-r from-amber-500 to-yellow-600 text-slate-950 font-sport text-xl font-extrabold uppercase cursor-pointer">
+                        🇧🇷 CONVOCAÇÃO SELEÇÃO BRASIL
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- SUB-TELA C: MULTIPLAYER LOCAL & ONLINE EM TEMPO REAL -->
+        <main id="panel-multiplayer" class="hidden max-w-6xl w-full mx-auto my-auto py-3 grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <!-- Multiplayer Local 2P -->
+            <div class="fifa-glass rounded-3xl p-5 flex flex-col justify-between gap-4">
+                <div>
+                    <span class="px-2.5 py-1 rounded-lg bg-purple-500/20 text-purple-300 text-xs font-extrabold uppercase">MESMO DISPOSITIVO • 2 JOGADORES</span>
+                    <h3 class="font-sport text-3xl font-bold uppercase mt-2">🎮 Multiplayer Local (P1 vs P2)</h3>
+                    <p class="text-xs text-slate-300 mt-1">
+                        Jogue contra um amigo no mesmo teclado! O <strong>Jogador 1 (Casa)</strong> controla com <code class="text-amber-300">WASD + Espaço/E</code> e o <strong>Jogador 2 (Visitante)</strong> controla com <code class="text-sky-300">Setas + Enter/P</code>.
+                    </p>
+                </div>
+                <button onclick="startLocalMultiplayerMatch()" class="btn-kickoff w-full py-3.5 rounded-2xl font-sport text-2xl font-extrabold uppercase text-white cursor-pointer">
+                    ⚔️ INICIAR DUELO LOCAL 2P
+                </button>
+            </div>
+
+            <!-- Modo Online em Tempo Real -->
+            <div class="fifa-glass rounded-3xl p-5 flex flex-col justify-between gap-3">
+                <div class="flex items-center justify-between">
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-xs font-extrabold uppercase">🌐 ONLINE EM TEMPO REAL</span>
+                    <span id="online-status-badge" class="text-[11px] font-bold text-emerald-400">● Servidor Online Pronto</span>
+                </div>
+
+                <!-- Lobby ou Criação -->
+                <div id="online-setup-box" class="space-y-3">
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="createOnlineRoom()" class="py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs uppercase cursor-pointer">
+                            ➕ Criar Sala Online
+                        </button>
+                        <button onclick="quickMatchOnline()" class="py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs uppercase cursor-pointer">
+                            ⚡ Partida Rápida
+                        </button>
+                    </div>
+                    <div class="flex gap-2">
+                        <input id="join-room-code" type="text" maxlength="6" placeholder="CÓDIGO DA SALA" class="flex-1 bg-slate-900 border border-white/15 rounded-xl px-3 py-2 text-xs font-extrabold uppercase tracking-widest text-center text-white">
+                        <button onclick="joinOnlineRoomByCode()" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs uppercase cursor-pointer">
+                            Entrar
+                        </button>
+                    </div>
+                    <div id="public-rooms-list" class="bg-slate-950/60 rounded-xl p-2.5 max-h-24 overflow-y-auto text-[11px] text-slate-400">
+                        Nenhuma sala pública aberta no momento. Crie uma sala ou clique em Partida Rápida!
+                    </div>
+                </div>
+
+                <!-- Lobby Ativo -->
+                <div id="online-lobby-box" class="hidden bg-slate-950/80 rounded-2xl p-3 border border-amber-400/30 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-300">Código: <strong id="lobby-room-code" class="text-amber-400 text-base tracking-widest">----</strong></span>
+                        <button onclick="copyRoomCode()" class="px-2.5 py-1 rounded-lg bg-white/10 text-[11px] font-bold cursor-pointer">📋 Copiar</button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 text-center text-xs bg-white/5 p-2 rounded-xl">
+                        <div>
+                            <div class="text-[10px] text-emerald-400 font-bold">CASA (HOST)</div>
+                            <div id="lobby-host-team" class="font-bold truncate">Lakers</div>
+                        </div>
+                        <div>
+                            <div class="text-[10px] text-sky-400 font-bold">VISITANTE</div>
+                            <div id="lobby-guest-team" class="font-bold truncate">Aguardando...</div>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button id="btn-start-online" onclick="hostStartOnlineMatch()" class="flex-1 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs uppercase cursor-pointer">
+                            🏀 Começar Agora
+                        </button>
+                        <button onclick="leaveOnlineRoom()" class="px-3 py-2.5 rounded-xl bg-rose-500/20 text-rose-300 font-bold text-xs uppercase cursor-pointer">
+                            Sair
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- SUB-TELA D: HOOPS DYNASTY (MONTE SEU TIME DOS SONHOS) -->
+        <main id="panel-dynasty" class="hidden max-w-6xl w-full mx-auto my-auto py-3 flex flex-col gap-3">
+            <!-- Cabeçalho Dynasty: Nome do Clube, Química e Saldo VC -->
+            <div class="fifa-glass rounded-3xl p-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-600 to-amber-500 flex items-center justify-center text-2xl shadow-lg border border-white/25">
+                        💎
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <input id="dynasty-club-name" type="text" value="Dream Hoops FC" maxlength="18" onchange="updateDynastyClubName()" class="bg-slate-900/90 border border-white/15 rounded-xl px-2.5 py-1 font-sport text-2xl font-bold uppercase text-white tracking-wide w-48">
+                            <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 text-xs font-extrabold">OVR <span id="dynasty-ovr">86</span></span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Colecione cartas, abra pacotes e entre em quadra com seu trio titular!</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <div class="bg-slate-950/80 px-3.5 py-2 rounded-2xl border border-white/10 text-right">
+                        <div class="text-[10px] uppercase text-slate-400 font-bold">SEU SALDO VC</div>
+                        <div id="dynasty-vc-balance" class="font-sport text-2xl font-bold text-amber-400">1.500 VC</div>
+                    </div>
+                    <button onclick="startDynastyMatch()" class="btn-kickoff px-5 py-3 rounded-2xl font-sport text-2xl font-extrabold uppercase text-white cursor-pointer">
+                        🏀 JOGAR COM MEU TIME
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+                <!-- Coluna Esquerda (7 cols): Trio Titular + Elenco do Clube -->
+                <div class="lg:col-span-7 fifa-glass rounded-3xl p-4 flex flex-col gap-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold uppercase text-emerald-400">⭐ Trio Titular em Quadra (3x3)</span>
+                        <span class="text-[11px] text-slate-400">Clique em um reserva abaixo para escalar</span>
+                    </div>
+
+                    <!-- 3 Cartas Titulares -->
+                    <div id="dynasty-starting-lineup" class="grid grid-cols-3 gap-2.5"></div>
+
+                    <!-- Banco / Coleção de Cartas -->
+                    <div class="mt-1">
+                        <div class="text-xs font-extrabold uppercase text-slate-300 mb-2">🃏 Sua Coleção de Cartas (<span id="dynasty-collection-count">3</span>)</div>
+                        <div id="dynasty-collection-list" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-40 overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+
+                <!-- Coluna Direita (5 cols): Loja de Pacotes & Mercado -->
+                <div class="lg:col-span-5 fifa-glass rounded-3xl p-4 flex flex-col justify-between gap-3">
+                    <div>
+                        <span class="text-xs font-extrabold uppercase text-amber-400">🎁 Loja de Pacotes Hoops Dynasty</span>
+                        <div class="space-y-2 mt-2.5">
+                            <div class="bg-slate-900/90 border border-amber-700/40 rounded-2xl p-3 flex items-center justify-between">
+                                <div>
+                                    <div class="font-extrabold text-xs text-amber-300">📦 Pacote Pro (Ouro 84-91)</div>
+                                    <div class="text-[10px] text-slate-400">1 Craque garantido da NBA, NBB ou Seleções</div>
+                                </div>
+                                <button onclick="openDynastyPack('pro')" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs cursor-pointer">
+                                    400 VC
+                                </button>
+                            </div>
+
+                            <div class="bg-gradient-to-r from-purple-950/90 to-slate-900 border border-purple-400/40 rounded-2xl p-3 flex items-center justify-between">
+                                <div>
+                                    <div class="font-extrabold text-xs text-purple-300">👑 Pacote Lenda All-Star (92-99)</div>
+                                    <div class="text-[10px] text-slate-300">Alta chance de Superestrelas & Ícones</div>
+                                </div>
+                                <button onclick="openDynastyPack('legend')" class="px-3 py-2 rounded-xl bg-gradient-to-r from-purple-500 to-amber-500 text-white font-extrabold text-xs cursor-pointer shadow-lg">
+                                    900 VC
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Carta Revelada ao Abrir Pacote -->
+                    <div id="dynasty-pack-reveal" class="bg-slate-950/80 border border-white/10 rounded-2xl p-3 text-center min-h-[92px] flex flex-col items-center justify-center">
+                        <span class="text-xs text-slate-400">Abra um pacote acima para revelar uma nova carta!</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="max-w-7xl w-full mx-auto text-center text-[11px] text-slate-400 pt-1">
+            PC: <strong class="text-slate-200">WASD / Setas</strong> Mover • <strong class="text-slate-200">Espaço</strong> Arremessar/Toco • <strong class="text-slate-200">E</strong> Passar/Roubar • <strong class="text-slate-200">Shift</strong> Correr • <strong class="text-slate-200">V</strong> Câmera
+        </footer>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- TELA 2: HUD DURANTE A PARTIDA + CONTROLES MOBILE          -->
+    <!-- ========================================================= -->
+    <div id="hud-overlay" class="hidden fixed inset-0 z-20 pointer-events-none flex flex-col justify-between p-2 sm:p-4 safe-top safe-bottom safe-sides">
+        <!-- Placar Superior Estilo TV -->
+        <div class="w-full max-w-4xl mx-auto flex flex-col items-center gap-1.5 pointer-events-auto">
+            <div class="w-full fifa-glass rounded-2xl px-3 py-2 flex items-center justify-between gap-2">
+                <!-- Time Casa -->
+                <div class="flex items-center gap-2 min-w-0">
+                    <div id="hud-home-color" class="w-3 h-8 rounded-full bg-amber-400 shrink-0"></div>
+                    <div class="min-w-0">
+                        <div id="hud-home-abbr" class="font-sport text-xl sm:text-2xl font-bold leading-none truncate">LAL</div>
+                        <div class="text-[10px] text-slate-400 font-bold">CASA</div>
+                    </div>
+                    <div id="hud-home-score" class="font-sport text-3xl sm:text-4xl font-black text-amber-400 ml-1">0</div>
+                </div>
+
+                <!-- Relógio & Quarto -->
+                <div class="flex flex-col items-center bg-slate-950/90 px-3 py-1 rounded-xl border border-white/10">
+                    <div class="flex items-center gap-2 text-xs font-extrabold">
+                        <span id="hud-quarter" class="text-emerald-400">1º Q</span>
+                        <span id="hud-clock" class="font-sport text-2xl leading-none text-white">02:00</span>
+                    </div>
+                    <div class="text-[10px] font-bold text-amber-300">POSSE: <span id="hud-shotclock">24</span>s</div>
+                </div>
+
+                <!-- Time Visitante -->
+                <div class="flex items-center gap-2 min-w-0">
+                    <div id="hud-away-score" class="font-sport text-3xl sm:text-4xl font-black text-sky-400 mr-1">0</div>
+                    <div class="text-right min-w-0">
+                        <div id="hud-away-abbr" class="font-sport text-xl sm:text-2xl font-bold leading-none truncate">BOS</div>
+                        <div class="text-[10px] text-slate-400 font-bold">VISIT</div>
+                    </div>
+                    <div id="hud-away-color" class="w-3 h-8 rounded-full bg-emerald-500 shrink-0"></div>
+                </div>
+            </div>
+
+            <!-- Barra Auxiliar: Câmera, Narração, Nota Carreira e Sair -->
+            <div class="flex flex-wrap items-center justify-center gap-1.5">
+                <button onclick="cycleCameraMode()" class="px-2.5 py-1 rounded-xl bg-slate-900/90 border border-white/15 text-[11px] font-extrabold text-amber-300 cursor-pointer">
+                    🎥 <span id="hud-cam-label">MOBILE PRO</span>
+                </button>
+                <button onclick="toggleCommentary()" class="px-2.5 py-1 rounded-xl bg-slate-900/90 border border-white/15 text-[11px] font-extrabold text-emerald-300 cursor-pointer">
+                    🎙️ <span id="hud-voice-label">NARRAÇÃO ON</span>
+                </button>
+                <div id="hud-career-badge" class="hidden px-2.5 py-1 rounded-xl bg-amber-500/20 border border-amber-400/40 text-[11px] font-extrabold text-amber-200">
+                    NOTA: <span id="hud-career-grade">B</span> • <span id="hud-career-pts">0</span> PTS
+                </div>
+                <button onclick="returnToMenu()" class="px-2.5 py-1 rounded-xl bg-rose-600/80 hover:bg-rose-600 text-[11px] font-extrabold text-white cursor-pointer">
+                    ✖ SAIR
+                </button>
+            </div>
+
+            <!-- Legenda da Narração Ao Vivo -->
+            <div id="commentary-banner" class="px-3.5 py-1 rounded-full bg-slate-950/85 border border-amber-400/30 text-[11px] sm:text-xs font-bold text-amber-200 text-center max-w-xl truncate">
+                🎙️ Bem-vindos à arena! Vai subir a bola!
+            </div>
+
+            <!-- Reações Rápidas Online -->
+            <div id="online-reactions-bar" class="hidden flex items-center gap-1.5">
+                <button onclick="sendOnlineReaction('🔥')" class="px-2.5 py-1 rounded-full bg-slate-900/85 border border-white/15 text-sm cursor-pointer">🔥</button>
+                <button onclick="sendOnlineReaction('🏀')" class="px-2.5 py-1 rounded-full bg-slate-900/85 border border-white/15 text-sm cursor-pointer">🏀</button>
+                <button onclick="sendOnlineReaction('🛡️')" class="px-2.5 py-1 rounded-full bg-slate-900/85 border border-white/15 text-sm cursor-pointer">🛡️</button>
+                <button onclick="sendOnlineReaction('👏')" class="px-2.5 py-1 rounded-full bg-slate-900/85 border border-white/15 text-sm cursor-pointer">👏</button>
+            </div>
+        </div>
+
+        <!-- Feedback Flutuante Central + Medidor de Arremesso (Shot Meter) -->
+        <div class="flex flex-col items-center justify-center gap-2 my-auto">
+            <div id="event-toast" class="opacity-0 transition-opacity duration-200 px-5 py-2 rounded-2xl bg-slate-950/90 border border-amber-400/50 font-sport text-3xl sm:text-4xl font-extrabold uppercase tracking-wider text-amber-300 shadow-2xl">
+                CESTA DE 3 PONTOS!
+            </div>
+
+            <div id="shot-meter-box" class="hidden w-56 sm:w-64 bg-slate-950/95 p-2 rounded-2xl border-2 border-white/25 shadow-2xl">
+                <div class="relative h-4 w-full bg-slate-800 rounded-full overflow-hidden">
+                    <div class="absolute inset-y-0 left-[68%] w-[18%] bg-emerald-400"></div>
+                    <div id="shot-meter-fill" class="h-full w-0 bg-gradient-to-r from-amber-400 to-orange-500 rounded-full"></div>
+                </div>
+                <div class="text-[10px] text-center font-extrabold uppercase text-emerald-300 mt-1">SOLTE NA ZONA VERDE!</div>
+            </div>
+        </div>
+
+        <!-- Controles Mobile (Joystick Analógico 360° + Botões de Ação) -->
+        <div class="w-full flex items-end justify-between px-1 sm:px-6 pb-1">
+            <!-- Analógico Virtual -->
+            <div id="joystick-zone" class="pointer-events-auto relative w-32 h-32 sm:w-36 sm:h-36 rounded-full bg-slate-900/55 border-2 border-white/20 backdrop-blur-sm flex items-center justify-center">
+                <div id="joystick-knob" class="w-14 h-14 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 border-2 border-white shadow-xl pointer-events-none"></div>
+            </div>
+
+            <!-- Botões de Ação Touch -->
+            <div class="pointer-events-auto flex items-end gap-2.5 sm:gap-3">
+                <button
+                    onmousedown="setTurbo(true)" onmouseup="setTurbo(false)" onmouseleave="setTurbo(false)"
+                    ontouchstart="event.preventDefault(); setTurbo(true)" ontouchend="event.preventDefault(); setTurbo(false)"
+                    class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-sky-500/85 active:scale-95 border-2 border-white/40 flex flex-col items-center justify-center shadow-lg cursor-pointer">
+                    <span class="text-base">⚡</span>
+                    <span class="text-[9px] font-extrabold uppercase">CORRER</span>
+                </button>
+
+                <button
+                    onclick="handleSecondaryAction()"
+                    ontouchstart="event.preventDefault(); handleSecondaryAction()"
+                    class="w-16 h-16 sm:w-18 sm:h-18 rounded-full bg-emerald-500/90 active:scale-95 border-2 border-white/40 flex flex-col items-center justify-center shadow-lg cursor-pointer">
+                    <span class="text-lg">🔄</span>
+                    <span id="btn-secondary-label" class="text-[10px] font-extrabold uppercase">PASSAR</span>
+                </button>
+
+                <button
+                    onmousedown="handlePrimaryActionDown()" onmouseup="handlePrimaryActionUp()"
+                    ontouchstart="event.preventDefault(); handlePrimaryActionDown()" ontouchend="event.preventDefault(); handlePrimaryActionUp()"
+                    class="w-20 h-20 sm:w-22 sm:h-22 rounded-full bg-gradient-to-br from-amber-500 to-orange-600 active:scale-95 border-2 border-white/60 flex flex-col items-center justify-center shadow-2xl cursor-pointer">
+                    <span class="text-2xl">🏀</span>
+                    <span id="btn-primary-label" class="text-[11px] font-extrabold uppercase">CHUTAR</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL DE CONFIGURAÇÕES (PADRÃO APP STORE)                 -->
+    <!-- ========================================================= -->
+    <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="fifa-glass max-w-sm w-full rounded-3xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-sport text-3xl font-bold uppercase text-amber-400">⚙️ Ajustes do Jogo</h3>
+                <button onclick="closeAppSettings()" class="w-8 h-8 rounded-full bg-white/10 font-bold cursor-pointer">✕</button>
+            </div>
+            <div class="space-y-3 text-xs">
+                <div>
+                    <label class="font-bold text-slate-300 block mb-1">Qualidade Gráfica 3D</label>
+                    <select id="graphics-select" onchange="applyGraphicsQuality(this.value)" class="w-full bg-slate-900 border border-white/15 rounded-xl px-3 py-2 font-bold text-white">
+                        <option value="high">Ultra 60 FPS (Sombras + Reflexos)</option>
+                        <option value="medium" selected>Equilibrado Mobile (Recomendado)</option>
+                        <option value="low">Economia de Bateria</option>
+                    </select>
+                </div>
+                <div class="flex items-center justify-between bg-slate-900 p-3 rounded-xl">
+                    <span class="font-bold">🔊 Efeitos Sonoros da Arena</span>
+                    <button id="toggle-sfx-btn" onclick="toggleSfxSetting()" class="px-3 py-1 rounded-lg bg-emerald-500 text-slate-950 font-extrabold cursor-pointer">ATIVADO</button>
+                </div>
+                <div class="flex items-center justify-between bg-slate-900 p-3 rounded-xl">
+                    <span class="font-bold">📳 Vibração Tátil (Haptics)</span>
+                    <button id="toggle-haptics-btn" onclick="toggleHapticsSetting()" class="px-3 py-1 rounded-lg bg-emerald-500 text-slate-950 font-extrabold cursor-pointer">ATIVADO</button>
+                </div>
+            </div>
+            <button onclick="closeAppSettings()" class="btn-kickoff w-full py-2.5 rounded-xl font-sport text-xl font-bold uppercase cursor-pointer">Salvar e Fechar</button>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL DE FIM DE JOGO                                      -->
+    <!-- ========================================================= -->
+    <div id="gameover-modal" class="hidden fixed inset-0 z-40 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="fifa-glass max-w-md w-full rounded-3xl p-6 text-center flex flex-col gap-4">
+            <h2 id="gameover-title" class="font-sport text-4xl font-extrabold uppercase text-amber-300">FIM DE JOGO</h2>
+            <p id="gameover-subtitle" class="text-sm text-slate-300">Los Angeles Lakers vs Boston Celtics</p>
+            <div id="gameover-score" class="font-sport text-5xl font-black text-white bg-slate-950/80 py-3 rounded-2xl border border-white/10">
+                0 x 0
+            </div>
+
+            <div id="career-rewards-box" class="hidden bg-emerald-500/15 border border-emerald-400/30 rounded-2xl p-3 text-xs space-y-1.5">
+                <div class="font-bold uppercase text-emerald-300">🏆 Recompensas MyCAREER</div>
+                <div class="flex justify-around font-extrabold text-sm">
+                    <span id="reward-vc" class="text-amber-300">+400 VC</span>
+                    <span id="reward-fans" class="text-sky-300">+650 Fãs</span>
+                    <span id="reward-points" class="text-white">0 Pts</span>
+                </div>
+            </div>
+
+            <button onclick="returnToMenu()" class="btn-kickoff w-full py-3.5 rounded-2xl font-sport text-xl font-extrabold uppercase text-white cursor-pointer">
+                Voltar ao Menu Principal
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. DADOS LICENCIADOS (NBA, NBB E SELEÇÕES)
+        // ==========================================
+        const LEAGUES_DATA = {
+            NBA: [
+                { id: 'lal', name: 'Los Angeles Lakers', abbr: 'LAL', primary: '#552583', secondary: '#FDB927', ovr: 94, atk: 95, def: 91, three: 92, stars: 5, roster: [{ num: 23, name: 'LeBron James', skin: '#6b4226' }, { num: 3, name: 'Anthony Davis', skin: '#5c3820' }, { num: 15, name: 'Austin Reaves', skin: '#f1c27d' }] },
+                { id: 'bos', name: 'Boston Celtics', abbr: 'BOS', primary: '#007A33', secondary: '#BA9653', ovr: 96, atk: 96, def: 95, three: 97, stars: 5, roster: [{ num: 0, name: 'Jayson Tatum', skin: '#8d5524' }, { num: 7, name: 'Jaylen Brown', skin: '#6b4226' }, { num: 8, name: 'K. Porzingis', skin: '#ffdbac' }] },
+                { id: 'gsw', name: 'Golden State Warriors', abbr: 'GSW', primary: '#1D428A', secondary: '#FFC72C', ovr: 93, atk: 95, def: 89, three: 98, stars: 5, roster: [{ num: 30, name: 'Stephen Curry', skin: '#c68642' }, { num: 23, name: 'Draymond Green', skin: '#5c3820' }, { num: 22, name: 'Andrew Wiggins', skin: '#6b4226' }] },
+                { id: 'den', name: 'Denver Nuggets', abbr: 'DEN', primary: '#0E2240', secondary: '#FEC524', ovr: 95, atk: 97, def: 91, three: 93, stars: 5, roster: [{ num: 15, name: 'Nikola Jokic', skin: '#ffdbac' }, { num: 27, name: 'Jamal Murray', skin: '#8d5524' }, { num: 50, name: 'Aaron Gordon', skin: '#8d5524' }] },
+                { id: 'mil', name: 'Milwaukee Bucks', abbr: 'MIL', primary: '#00471B', secondary: '#EEE1C6', ovr: 94, atk: 95, def: 92, three: 93, stars: 5, roster: [{ num: 34, name: 'G. Antetokounmpo', skin: '#4a2c18' }, { num: 0, name: 'Damian Lillard', skin: '#6b4226' }, { num: 22, name: 'K. Middleton', skin: '#5c3820' }] },
+                { id: 'chi', name: 'Chicago Bulls', abbr: 'CHI', primary: '#CE1141', secondary: '#111111', ovr: 88, atk: 89, def: 86, three: 87, stars: 4, roster: [{ num: 8, name: 'Zach LaVine', skin: '#c68642' }, { num: 9, name: 'Nikola Vucevic', skin: '#f1c27d' }, { num: 0, name: 'Coby White', skin: '#8d5524' }] }
+            ],
+            NBB: [
+                { id: 'fra', name: 'Sesi Franca', abbr: 'FRA', primary: '#D91E2A', secondary: '#111827', ovr: 89, atk: 91, def: 88, three: 90, stars: 5, roster: [{ num: 9, name: 'Lucas Dias', skin: '#e0ac69' }, { num: 14, name: 'Georginho', skin: '#8d5524' }, { num: 32, name: 'David Jackson', skin: '#5c3820' }] },
+                { id: 'fla', name: 'Flamengo Basquete', abbr: 'FLA', primary: '#C8102E', secondary: '#111111', ovr: 89, atk: 90, def: 89, three: 88, stars: 5, roster: [{ num: 4, name: 'Alexey Borges', skin: '#e0ac69' }, { num: 1, name: 'Gui Deodato', skin: '#c68642' }, { num: 30, name: 'Franco Balbi', skin: '#f1c27d' }] },
+                { id: 'min', name: 'Minas Tênis Clube', abbr: 'MIN', primary: '#0057B8', secondary: '#FFFFFF', ovr: 86, atk: 87, def: 86, three: 85, stars: 4, roster: [{ num: 7, name: 'Franco Baralle', skin: '#f1c27d' }, { num: 12, name: 'Alexandre Paranhos', skin: '#6b4226' }, { num: 21, name: 'Holloway', skin: '#5c3820' }] },
+                { id: 'spfc', name: 'São Paulo FC', abbr: 'SPFC', primary: '#FE0000', secondary: '#111111', ovr: 85, atk: 86, def: 84, three: 86, stars: 4, roster: [{ num: 3, name: 'Bennett', skin: '#6b4226' }, { num: 10, name: 'Coelho', skin: '#e0ac69' }, { num: 15, name: 'Ansaloni', skin: '#f1c27d' }] },
+                { id: 'bau', name: 'Bauru Basket', abbr: 'BAU', primary: '#006B3F', secondary: '#FACC15', ovr: 84, atk: 85, def: 84, three: 84, stars: 4, roster: [{ num: 10, name: 'Alex Garcia', skin: '#c68642' }, { num: 8, name: 'Dontrell Brite', skin: '#5c3820' }, { num: 23, name: 'Gemerson', skin: '#6b4226' }] }
+            ],
+            SELECOES: [
+                { id: 'bra', name: 'Seleção Brasil', abbr: 'BRA', primary: '#009C3B', secondary: '#FFDF00', ovr: 90, atk: 90, def: 89, three: 91, stars: 5, roster: [{ num: 2, name: 'Yago Santos', skin: '#c68642' }, { num: 51, name: 'Bruno Caboclo', skin: '#4a2c18' }, { num: 11, name: 'Gui Santos', skin: '#c68642' }] },
+                { id: 'usa', name: 'Seleção EUA', abbr: 'USA', primary: '#0A3161', secondary: '#B31942', ovr: 98, atk: 99, def: 96, three: 98, stars: 5, roster: [{ num: 4, name: 'Stephen Curry', skin: '#c68642' }, { num: 6, name: 'LeBron James', skin: '#6b4226' }, { num: 7, name: 'Kevin Durant', skin: '#5c3820' }] },
+                { id: 'fra_sel', name: 'Seleção França', abbr: 'FRA', primary: '#002395', secondary: '#ED2939', ovr: 93, atk: 92, def: 96, three: 90, stars: 5, roster: [{ num: 32, name: 'V. Wembanyama', skin: '#6b4226' }, { num: 27, name: 'Rudy Gobert', skin: '#6b4226' }, { num: 10, name: 'Evan Fournier', skin: '#c68642' }] },
+                { id: 'srb', name: 'Seleção Sérvia', abbr: 'SRB', primary: '#C6363C', secondary: '#0C4076', ovr: 94, atk: 96, def: 91, three: 94, stars: 5, roster: [{ num: 15, name: 'Nikola Jokic', skin: '#ffdbac' }, { num: 7, name: 'B. Bogdanovic', skin: '#f1c27d' }, { num: 22, name: 'V. Micic', skin: '#f1c27d' }] }
+            ]
+        };
+
+        // ==========================================
+        // 2. ESTADO GLOBAL & ÁUDIO / NARRAÇÃO
+        // ==========================================
+        const appSettings = { sfx: true, haptics: true, quality: 'medium' };
+
+        const AudioEngine = {
+            ctx: null,
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) this.ctx = new AudioCtx();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+            },
+            beep(freq, dur, type = 'sine', vol = 0.15) {
+                if (!appSettings.sfx) return;
+                try {
+                    this.init();
+                    if (!this.ctx) return;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                    gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + dur);
+                } catch (e) {}
+            },
+            bounce() { this.beep(130, 0.08, 'triangle', 0.12); },
+            swish() {
+                this.beep(520, 0.12, 'sine', 0.18);
+                setTimeout(() => this.beep(780, 0.22, 'sine', 0.18), 90);
+            },
+            rim() { this.beep(190, 0.14, 'square', 0.14); },
+            whistle() {
+                this.beep(2600, 0.18, 'sine', 0.14);
+                setTimeout(() => this.beep(2850, 0.22, 'sine', 0.14), 160);
+            }
+        };
+
+        function triggerHaptic(ms = 30) {
+            if (appSettings.haptics && navigator.vibrate) {
+                try { navigator.vibrate(ms); } catch (e) {}
+            }
+        }
+
+        const CommentaryEngine = {
+            enabled: true,
+            lastSpokenAt: 0,
+            say(text, priority = false) {
+                const banner = document.getElementById('commentary-banner');
+                if (banner) banner.textContent = '🎙️ ' + text;
+                if (!this.enabled || !('speechSynthesis' in window)) return;
+                const now = Date.now();
+                if (!priority && now - this.lastSpokenAt < 2600) return;
+                this.lastSpokenAt = now;
+                try {
+                    window.speechSynthesis.cancel();
+                    const utter = new SpeechSynthesisUtterance(text);
+                    utter.lang = 'pt-BR';
+                    utter.rate = 1.15;
+                    utter.pitch = 1.08;
+                    window.speechSynthesis.speak(utter);
+                } catch (e) {}
+            }
+        };
+
+        function toggleCommentary() {
+            CommentaryEngine.enabled = !CommentaryEngine.enabled;
+            document.getElementById('hud-voice-label').textContent = CommentaryEngine.enabled ? 'NARRAÇÃO ON' : 'NARRAÇÃO OFF';
+            if (!CommentaryEngine.enabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+        }
+
+        const gameState = {
+            mode: 'kickoff', // kickoff | career | local2p | online
+            active: false,
+            league: 'NBA',
+            homeIdx: 0,
+            awayIdx: 1,
+            homeTeam: LEAGUES_DATA.NBA[0],
+            awayTeam: LEAGUES_DATA.NBA[1],
+            homeScore: 0,
+            awayScore: 0,
+            quarter: 1,
+            clock: 120,
+            shotClock: 24,
+            cameraMode: 'MOBILE PRO', // MOBILE PRO | 2K | TV
+            ballState: 'held', // held | shot | pass | loose
+            ballHolder: null,
+            lastShooter: null,
+            isThreePointAttempt: false,
+            isDunkAttempt: false,
+            shotCharging: false,
+            shotPower: 0,
+            crowdCheerTimer: 0,
+            careerPoints: 0,
+            careerGradeScore: 65,
+            onlineRole: null, // 'host' | 'guest'
+            onlineRoomCode: null
+        };
+
+        const careerState = {
+            name: 'Seu Craque',
+            number: 10,
+            archetype: 'sharpshooter',
+            teamId: 'lal',
+            vc: 1500,
+            fans: 12400,
+            wins: 0,
+            losses: 0,
+            gameNum: 1,
+            stats: { threePt: 78, dunk: 79, speed: 80, defense: 76 }
+        };
+
+        // ==========================================
+        // 3. TELAS E MENUS (INICIAL, FIFA, CARREIRA, ONLINE)
+        // ==========================================
+        function enterMainMenu() {
+            AudioEngine.init();
+            AudioEngine.swish();
+            document.getElementById('splash-screen').classList.add('hidden');
+            document.getElementById('menu-overlay').classList.remove('hidden');
+            renderTeamCards();
+            initCareerSelect();
+        }
+
+        function backToSplash() {
+            document.getElementById('menu-overlay').classList.add('hidden');
+            document.getElementById('splash-screen').classList.remove('hidden');
+        }
+
+        function switchMainMode(tab) {
+            ['kickoff', 'career', 'multiplayer', 'dynasty'].forEach(t => {
+                const panel = document.getElementById('panel-' + t);
+                const btn = document.getElementById('tab-' + t);
+                if (!panel || !btn) return;
+                if (t === tab) {
+                    panel.classList.remove('hidden');
+                    btn.className = 'px-3.5 py-2 rounded-xl text-xs font-extrabold uppercase tracking-wide bg-amber-500 text-slate-950 shadow cursor-pointer';
+                } else {
+                    panel.classList.add('hidden');
+                    btn.className = 'px-3.5 py-2 rounded-xl text-xs font-extrabold uppercase tracking-wide text-slate-300 hover:text-white cursor-pointer';
+                }
+            });
+            if (tab === 'career') renderCareerUI();
+            if (tab === 'multiplayer') refreshPublicRooms();
+            if (tab === 'dynasty') renderDynastyUI();
+        }
+
+        function setLeague(league) {
+            gameState.league = league;
+            gameState.homeIdx = 0;
+            gameState.awayIdx = 1;
+            ['NBA', 'NBB', 'SELECOES'].forEach(l => {
+                const el = document.getElementById('league-' + l.toLowerCase());
+                el.className = l === league
+                    ? 'px-4 py-1.5 rounded-full text-xs font-extrabold uppercase bg-blue-600 text-white border border-blue-400/50 shadow cursor-pointer'
+                    : 'px-4 py-1.5 rounded-full text-xs font-extrabold uppercase bg-slate-800 text-slate-300 border border-white/10 cursor-pointer';
+            });
+            renderTeamCards();
+        }
+
+        function cycleTeam(side, dir) {
+            const list = LEAGUES_DATA[gameState.league];
+            if (side === 'home') {
+                gameState.homeIdx = (gameState.homeIdx + dir + list.length) % list.length;
+            } else {
+                gameState.awayIdx = (gameState.awayIdx + dir + list.length) % list.length;
+            }
+            AudioEngine.beep(420, 0.06, 'sine', 0.1);
+            renderTeamCards();
+        }
+
+        function randomizeMatchup() {
+            const list = LEAGUES_DATA[gameState.league];
+            gameState.homeIdx = Math.floor(Math.random() * list.length);
+            do {
+                gameState.awayIdx = Math.floor(Math.random() * list.length);
+            } while (gameState.awayIdx === gameState.homeIdx && list.length > 1);
+            AudioEngine.swish();
+            renderTeamCards();
+        }
+
+        function createCrestSVG(team) {
+            return `<svg viewBox="0 0 80 80" class="w-full h-full">
+                <defs>
+                    <linearGradient id="g-${team.id}" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="${team.primary}"/>
+                        <stop offset="100%" stop-color="${team.secondary}"/>
+                    </linearGradient>
+                </defs>
+                <path d="M40 4 L72 16 V42 C72 60 56 71 40 76 C24 71 8 60 8 42 V16 Z" fill="url(#g-${team.id})" stroke="#ffffff" stroke-width="3"/>
+                <text x="40" y="47" text-anchor="middle" fill="#ffffff" font-family="Teko, sans-serif" font-weight="700" font-size="24">${team.abbr}</text>
+            </svg>`;
+        }
+
+        function renderTeamCards() {
+            const list = LEAGUES_DATA[gameState.league];
+            const home = list[gameState.homeIdx];
+            const away = list[gameState.awayIdx];
+            gameState.homeTeam = home;
+            gameState.awayTeam = away;
+
+            document.getElementById('home-league-badge').textContent = gameState.league;
+            document.getElementById('home-crest').innerHTML = createCrestSVG(home);
+            document.getElementById('home-name').textContent = home.name;
+            document.getElementById('home-stars').textContent = '★'.repeat(home.stars) + '☆'.repeat(5 - home.stars);
+            document.getElementById('home-ovr').textContent = home.ovr;
+            document.getElementById('home-atk').textContent = home.atk;
+            document.getElementById('home-def').textContent = home.def;
+            document.getElementById('home-3pt').textContent = home.three;
+            document.getElementById('home-roster').textContent = home.roster.map(r => `#${r.num} ${r.name}`).join(' • ');
+
+            document.getElementById('away-league-badge').textContent = gameState.league;
+            document.getElementById('away-crest').innerHTML = createCrestSVG(away);
+            document.getElementById('away-name').textContent = away.name;
+            document.getElementById('away-stars').textContent = '★'.repeat(away.stars) + '☆'.repeat(5 - away.stars);
+            document.getElementById('away-ovr').textContent = away.ovr;
+            document.getElementById('away-atk').textContent = away.atk;
+            document.getElementById('away-def').textContent = away.def;
+            document.getElementById('away-3pt').textContent = away.three;
+            document.getElementById('away-roster').textContent = away.roster.map(r => `#${r.num} ${r.name}`).join(' • ');
+        }
+
+        // ==========================================
+        // 4. MODO CARREIRA (MyCAREER)
+        // ==========================================
+        function getAllTeams() {
+            return [...LEAGUES_DATA.NBA, ...LEAGUES_DATA.NBB];
+        }
+
+        function initCareerSelect() {
+            const sel = document.getElementById('career-team-select');
+            if (!sel || sel.options.length > 0) return;
+            getAllTeams().forEach(t => {
+                const opt = document.createElement('option');
+                opt.value = t.id;
+                opt.textContent = `${t.name} (${t.abbr})`;
+                sel.appendChild(opt);
+            });
+            renderCareerUI();
+        }
+
+        function updateCareerProfile() {
+            careerState.name = document.getElementById('career-name-input').value.trim() || 'Seu Craque';
+            careerState.number = parseInt(document.getElementById('career-num-input').value, 10) || 10;
+            careerState.archetype = document.getElementById('career-archetype').value;
+            careerState.teamId = document.getElementById('career-team-select').value;
+            renderCareerUI();
+            saveCareerToCloud();
+        }
+
+        function upgradeCareerStat(key) {
+            if (careerState.vc < 300) {
+                showEventToast('VC INSUFICIENTE!');
+                return;
+            }
+            if (careerState.stats[key] >= 99) return;
+            careerState.vc -= 300;
+            careerState.stats[key] = Math.min(99, careerState.stats[key] + 3);
+            AudioEngine.swish();
+            renderCareerUI();
+            saveCareerToCloud();
+        }
+
+        function upgradeCareerStat(key) {
+            if (careerState.vc < 300) {
+                showEventToast('VC INSUFICIENTE!');
+                return;
+            }
+            if (careerState.stats[key] >= 99) return;
+            careerState.vc -= 300;
+            careerState.stats[key] = Math.min(99, careerState.stats[key] + 3);
+            AudioEngine.swish();
+            renderCareerUI();
+        }
+
+        function renderCareerUI() {
+            const s = careerState.stats;
+            const ovr = Math.round((s.threePt + s.dunk + s.speed + s.defense) / 4);
+            document.getElementById('career-ovr').textContent = ovr;
+            document.getElementById('career-vc').textContent = careerState.vc.toLocaleString('pt-BR') + ' VC';
+            document.getElementById('career-fans').textContent = careerState.fans.toLocaleString('pt-BR');
+            document.getElementById('career-record').textContent = `${careerState.wins}V - ${careerState.losses}D`;
+            document.getElementById('stat-3pt').textContent = s.threePt;
+            document.getElementById('stat-dunk').textContent = s.dunk;
+            document.getElementById('stat-spd').textContent = s.speed;
+            document.getElementById('stat-def').textContent = s.defense;
+            document.getElementById('career-game-num').textContent = careerState.gameNum;
+
+            const all = getAllTeams();
+            const opp = all[(careerState.gameNum) % all.length];
+            document.getElementById('career-next-opponent').textContent = `vs ${opp.name}`;
+        }
+
+        function startCareerMatch() {
+            updateCareerProfile();
+            const all = getAllTeams();
+            const myBase = all.find(t => t.id === careerState.teamId) || all[0];
+            const opp = all[(careerState.gameNum) % all.length];
+            const customTeam = JSON.parse(JSON.stringify(myBase));
+            customTeam.roster[0] = { num: careerState.number, name: careerState.name, skin: '#c68642', isCareerPro: true };
+            launchMatchWithTeams(customTeam, opp, 'career');
+        }
+
+        function playNationalTeamMatch() {
+            updateCareerProfile();
+            const bra = JSON.parse(JSON.stringify(LEAGUES_DATA.SELECOES[0]));
+            bra.roster[0] = { num: careerState.number, name: careerState.name, skin: '#c68642', isCareerPro: true };
+            const usa = LEAGUES_DATA.SELECOES[1];
+            launchMatchWithTeams(bra, usa, 'career');
+        }
+
+        // ==========================================
+        // 5. MODO ONLINE (NUVEM + BROADCAST HÍBRIDO)
+        // ==========================================
+        const onlineChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('hoops_3d_online_v1') : null;
+        const onlineRooms = new Map();
+
+        if (onlineChannel) {
+            onlineChannel.onmessage = (ev) => {
+                const msg = ev.data;
+                if (!msg) return;
+                if (msg.type === 'room_announce') {
+                    onlineRooms.set(msg.room.code, msg.room);
+                    refreshPublicRooms();
+                } else if (msg.type === 'guest_joined' && gameState.onlineRole === 'host' && msg.code === gameState.onlineRoomCode) {
+                    document.getElementById('lobby-guest-team').textContent = msg.guestTeam.name;
+                    CommentaryEngine.say('Adversário entrou na sala online!');
+                } else if (msg.type === 'match_start' && gameState.onlineRole === 'guest' && msg.code === gameState.onlineRoomCode) {
+                    launchMatchWithTeams(msg.homeTeam, msg.awayTeam, 'online');
+                } else if (msg.type === 'reaction' && msg.code === gameState.onlineRoomCode) {
+                    showEventToast('RIVAL: ' + msg.emoji);
+                }
+            };
+        }
+
+        function refreshPublicRooms() {
+            const box = document.getElementById('public-rooms-list');
+            if (!box) return;
+            if (onlineRooms.size === 0) {
+                box.innerHTML = 'Nenhuma sala pública aberta no momento. Crie uma sala ou clique em Partida Rápida!';
+                return;
+            }
+            box.innerHTML = Array.from(onlineRooms.values()).map(r =>
+                `<div class="flex items-center justify-between py-1 border-b border-white/10">
+                    <span>Sala <strong class="text-amber-300">${r.code}</strong> • ${r.hostTeam.abbr}</span>
+                    <button onclick="joinOnlineRoom('${r.code}')" class="px-2 py-0.5 rounded bg-emerald-500 text-slate-950 font-bold cursor-pointer">Entrar</button>
+                </div>`
+            ).join('');
+        }
+
+        function createOnlineRoom() {
+            const code = Math.random().toString(36).substring(2, 6).toUpperCase();
+            gameState.onlineRole = 'host';
+            gameState.onlineRoomCode = code;
+            const room = { code, hostTeam: gameState.homeTeam };
+            onlineRooms.set(code, room);
+            if (onlineChannel) onlineChannel.postMessage({ type: 'room_announce', room });
+
+            document.getElementById('online-setup-box').classList.add('hidden');
+            document.getElementById('online-lobby-box').classList.remove('hidden');
+            document.getElementById('lobby-room-code').textContent = code;
+            document.getElementById('lobby-host-team').textContent = gameState.homeTeam.name;
+            document.getElementById('lobby-guest-team').textContent = 'Aguardando oponente (ou inicie vs Bot)...';
+        }
+
+        function joinOnlineRoomByCode() {
+            const code = document.getElementById('join-room-code').value.trim().toUpperCase();
+            if (!code) return;
+            joinOnlineRoom(code);
+        }
+
+        function joinOnlineRoom(code) {
+            gameState.onlineRole = 'guest';
+            gameState.onlineRoomCode = code;
+            document.getElementById('online-setup-box').classList.add('hidden');
+            document.getElementById('online-lobby-box').classList.remove('hidden');
+            document.getElementById('lobby-room-code').textContent = code;
+            document.getElementById('lobby-guest-team').textContent = gameState.awayTeam.name;
+            if (onlineChannel) {
+                onlineChannel.postMessage({ type: 'guest_joined', code, guestTeam: gameState.awayTeam });
+            }
+        }
+
+        function quickMatchOnline() {
+            showEventToast('BUSCANDO RIVAL ONLINE...');
+            setTimeout(() => {
+                const pool = [...LEAGUES_DATA.NBA, ...LEAGUES_DATA.NBB, ...LEAGUES_DATA.SELECOES];
+                const rival = pool[Math.floor(Math.random() * pool.length)];
+                launchMatchWithTeams(gameState.homeTeam, rival, 'online');
+                CommentaryEngine.say('Partida online ranqueada encontrada!', true);
+            }, 600);
+        }
+
+        function hostStartOnlineMatch() {
+            if (onlineChannel && gameState.onlineRoomCode) {
+                onlineChannel.postMessage({
+                    type: 'match_start',
+                    code: gameState.onlineRoomCode,
+                    homeTeam: gameState.homeTeam,
+                    awayTeam: gameState.awayTeam
+                });
+            }
+            launchMatchWithTeams(gameState.homeTeam, gameState.awayTeam, 'online');
+        }
+
+        function leaveOnlineRoom() {
+            gameState.onlineRole = null;
+            gameState.onlineRoomCode = null;
+            document.getElementById('online-lobby-box').classList.add('hidden');
+            document.getElementById('online-setup-box').classList.remove('hidden');
+        }
+
+        function copyRoomCode() {
+            if (!gameState.onlineRoomCode) return;
+            const inp = document.createElement('input');
+            inp.value = gameState.onlineRoomCode;
+            document.body.appendChild(inp);
+            inp.select();
+            document.execCommand('copy');
+            document.body.removeChild(inp);
+            showEventToast('CÓDIGO COPIADO: ' + gameState.onlineRoomCode);
+        }
+
+        function sendOnlineReaction(emoji) {
+            showEventToast('VOCÊ: ' + emoji);
+            if (onlineChannel && gameState.onlineRoomCode) {
+                onlineChannel.postMessage({ type: 'reaction', code: gameState.onlineRoomCode, emoji });
+            }
+        }
+
+        // ==========================================
+        // 6. CONFIGURAÇÕES APP STORE
+        // ==========================================
+        function openAppSettings() { document.getElementById('settings-modal').classList.remove('hidden'); }
+        function closeAppSettings() { document.getElementById('settings-modal').classList.add('hidden'); }
+
+        function applyGraphicsQuality(q) {
+            appSettings.quality = q;
+            if (!renderer) return;
+            if (q === 'high') {
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+                renderer.shadowMap.enabled = true;
+            } else if (q === 'medium') {
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+                renderer.shadowMap.enabled = true;
+            } else {
+                renderer.setPixelRatio(1);
+                renderer.shadowMap.enabled = false;
+            }
+        }
+
+        function toggleSfxSetting() {
+            appSettings.sfx = !appSettings.sfx;
+            const b = document.getElementById('toggle-sfx-btn');
+            b.textContent = appSettings.sfx ? 'ATIVADO' : 'MUDO';
+            b.className = appSettings.sfx ? 'px-3 py-1 rounded-lg bg-emerald-500 text-slate-950 font-extrabold cursor-pointer' : 'px-3 py-1 rounded-lg bg-slate-700 text-slate-300 font-extrabold cursor-pointer';
+        }
+
+        function toggleHapticsSetting() {
+            appSettings.haptics = !appSettings.haptics;
+            const b = document.getElementById('toggle-haptics-btn');
+            b.textContent = appSettings.haptics ? 'ATIVADO' : 'DESATIVADO';
+            b.className = appSettings.haptics ? 'px-3 py-1 rounded-lg bg-emerald-500 text-slate-950 font-extrabold cursor-pointer' : 'px-3 py-1 rounded-lg bg-slate-700 text-slate-300 font-extrabold cursor-pointer';
+        }
+
+        // ==========================================
+        // 7. MOTOR 3D THREE.JS (QUADRA, TORCIDA, JOGADORES E FÍSICA)
+        // ==========================================
+        const COURT_HALF_X = 14.0;
+        const COURT_HALF_Z = 7.5;
+        const HOOP_Y = 3.05;
+        const HOOP_X = COURT_HALF_X - 1.55;
+
+        const canvas = document.getElementById('game-canvas');
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color('#090f1d');
+        scene.fog = new THREE.FogExp2('#090f1d', 0.011);
+
+        const camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.1, 150);
+        camera.position.set(0, 14, 19);
+
+        // Iluminação da Arena
+        const hemiLight = new THREE.HemisphereLight(0xffffff, 0x1e293b, 0.85);
+        scene.add(hemiLight);
+
+        const spotMain = new THREE.DirectionalLight(0xfff7ed, 1.05);
+        spotMain.position.set(8, 24, 14);
+        spotMain.castShadow = true;
+        spotMain.shadow.mapSize.width = 1024;
+        spotMain.shadow.mapSize.height = 1024;
+        scene.add(spotMain);
+
+        const rimLight = new THREE.PointLight(0xf59e0b, 0.65, 45);
+        rimLight.position.set(0, 12, -12);
+        scene.add(rimLight);
+
+        // Textura Procedural da Quadra
+        let courtFloorMesh = null;
+        function buildCourtTexture(primaryHex = '#1d4ed8', secondaryHex = '#f59e0b', abbr = 'HOOPS') {
+            const c = document.createElement('canvas');
+            c.width = 1024;
+            c.height = 512;
+            const ctx = c.getContext('2d');
+
+            // Madeira envernizada
+            ctx.fillStyle = '#c88a4b';
+            ctx.fillRect(0, 0, c.width, c.height);
+            for (let y = 0; y < c.height; y += 16) {
+                ctx.fillStyle = (y / 16) % 2 === 0 ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.04)';
+                ctx.fillRect(0, y, c.width, 16);
+            }
+
+            // Garrafões pintados
+            ctx.fillStyle = primaryHex;
+            ctx.fillRect(0, 166, 190, 180);
+            ctx.fillRect(c.width - 190, 166, 190, 180);
+
+            // Linhas brancas da quadra
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 5;
+            ctx.strokeRect(10, 10, c.width - 20, c.height - 20);
+
+            // Linha do meio e círculo central
+            ctx.beginPath();
+            ctx.moveTo(c.width / 2, 10);
+            ctx.lineTo(c.width / 2, c.height - 10);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(c.width / 2, c.height / 2, 62, 0, Math.PI * 2);
+            ctx.fillStyle = secondaryHex;
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 28px Teko, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(abbr, c.width / 2, c.height / 2);
+
+            // Garrafões contorno + Linhas de 3 pontos
+            ctx.strokeRect(10, 166, 180, 180);
+            ctx.strokeRect(c.width - 190, 166, 180, 180);
+
+            ctx.beginPath();
+            ctx.arc(65, c.height / 2, 210, -Math.PI / 2.2, Math.PI / 2.2);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(c.width - 65, c.height / 2, 210, Math.PI - Math.PI / 2.2, Math.PI + Math.PI / 2.2);
+            ctx.stroke();
+
+            const tex = new THREE.CanvasTexture(c);
+            tex.anisotropy = 4;
+            return tex;
+        }
+
+        function createArena() {
+            // Piso externo da arena
+            const apron = new THREE.Mesh(
+                new THREE.PlaneGeometry(42, 28),
+                new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.7 })
+            );
+            apron.rotation.x = -Math.PI / 2;
+            apron.position.y = -0.02;
+            apron.receiveShadow = true;
+            scene.add(apron);
+
+            // Quadra oficial
+            courtFloorMesh = new THREE.Mesh(
+                new THREE.PlaneGeometry(COURT_HALF_X * 2, COURT_HALF_Z * 2),
+                new THREE.MeshStandardMaterial({ map: buildCourtTexture(), roughness: 0.35, metalness: 0.08 })
+            );
+            courtFloorMesh.rotation.x = -Math.PI / 2;
+            courtFloorMesh.receiveShadow = true;
+            scene.add(courtFloorMesh);
+
+            // Tabelas e Cestas (Esquerda e Direita)
+            [-1, 1].forEach(side => {
+                const group = new THREE.Group();
+                const baseX = side * (COURT_HALF_X + 0.6);
+
+                // Poste acolchoado
+                const post = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.45, 3.6, 0.45),
+                    new THREE.MeshStandardMaterial({ color: 0x1e293b })
+                );
+                post.position.set(baseX, 1.8, 0);
+                group.add(post);
+
+                const arm = new THREE.Mesh(
+                    new THREE.BoxGeometry(1.4, 0.22, 0.25),
+                    new THREE.MeshStandardMaterial({ color: 0x1e293b })
+                );
+                arm.position.set(side * (COURT_HALF_X - 0.1), 3.35, 0);
+                group.add(arm);
+
+                // Tabela de vidro temperado
+                const board = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.08, 1.15, 1.85),
+                    new THREE.MeshPhysicalMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.48, roughness: 0.1 })
+                );
+                board.position.set(side * (COURT_HALF_X - 0.85), 3.45, 0);
+                group.add(board);
+
+                // Moldura da tabela
+                const frame = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.1, 1.2, 1.9),
+                    new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true })
+                );
+                frame.position.copy(board.position);
+                group.add(frame);
+
+                // Aro laranja
+                const rim = new THREE.Mesh(
+                    new THREE.TorusGeometry(0.28, 0.03, 12, 24),
+                    new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.3 })
+                );
+                rim.rotation.x = Math.PI / 2;
+                rim.position.set(side * HOOP_X, HOOP_Y, 0);
+                group.add(rim);
+
+                // Rede branca
+                const net = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.27, 0.17, 0.45, 12, 1, true),
+                    new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0.85 })
+                );
+                net.position.set(side * HOOP_X, HOOP_Y - 0.24, 0);
+                group.add(net);
+
+                scene.add(group);
+            });
+        }
+
+        // Arquibancada & Torcida 3D Animada
+        const crowdFans = [];
+        function createCrowd() {
+            const standMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.9 });
+            const backStand = new THREE.Mesh(new THREE.BoxGeometry(36, 4.5, 5), standMat);
+            backStand.position.set(0, 2.0, -11.5);
+            scene.add(backStand);
+
+            const fanColors = [0xf59e0b, 0x3b82f6, 0x10b981, 0xef4444, 0xffffff, 0xa855f7];
+            const fanGeo = new THREE.BoxGeometry(0.32, 0.55, 0.24);
+            for (let row = 0; row < 4; row++) {
+                for (let col = -24; col <= 24; col++) {
+                    const fan = new THREE.Mesh(
+                        fanGeo,
+                        new THREE.MeshStandardMaterial({ color: fanColors[Math.abs(col + row) % fanColors.length] })
+                    );
+                    const baseY = 0.85 + row * 0.85;
+                    fan.position.set(col * 0.68, baseY, -9.6 - row * 0.95);
+                    fan.userData = { baseY, phase: (col * 0.4) + row };
+                    scene.add(fan);
+                    crowdFans.push(fan);
+                }
+            }
+        }
+
+        // Bola de Basquete 3D
+        const ballMesh = new THREE.Mesh(
+            new THREE.SphereGeometry(0.16, 20, 20),
+            new THREE.MeshStandardMaterial({ color: 0xea580c, roughness: 0.45 })
+        );
+        ballMesh.castShadow = true;
+        scene.add(ballMesh);
+
+        const ballVel = new THREE.Vector3();
+        const shotStartPos = new THREE.Vector3();
+        const shotTargetPos = new THREE.Vector3();
+        let shotFlightTime = 0;
+        let shotFlightDuration = 0.85;
+        let shotWillScore = false;
+
+        // Jogadores 3D Articulados + Placa de Nome Compatível
+        function drawRoundedRect(ctx, x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.lineTo(x + w - r, y);
+            ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+            ctx.lineTo(x + w, y + h - r);
+            ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+            ctx.lineTo(x + r, y + h);
+            ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+            ctx.lineTo(x, y + r);
+            ctx.quadraticCurveTo(x, y, x + r, y);
+            ctx.closePath();
+        }
+
+        function createNameLabelSprite(number, name, badgeColor) {
+            const c = document.createElement('canvas');
+            c.width = 256;
+            c.height = 64;
+            const ctx = c.getContext('2d');
+            drawRoundedRect(ctx, 8, 12, 240, 40, 14);
+            ctx.fillStyle = 'rgba(9, 14, 28, 0.85)';
+            ctx.fill();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = badgeColor;
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 21px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(`#${number} ${name}`, 128, 33);
+
+            const tex = new THREE.CanvasTexture(c);
+            const mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
+            const sprite = new THREE.Sprite(mat);
+            sprite.scale.set(2.2, 0.55, 1);
+            return sprite;
+        }
+
+        const players = [];
+        let controlledPlayer = null;
+        let p2ControlledPlayer = null;
+
+        function createPlayerEntity(teamSide, info, startPos, isUser = false) {
+            const teamObj = teamSide === 'home' ? gameState.homeTeam : gameState.awayTeam;
+            const group = new THREE.Group();
+
+            const jerseyMat = new THREE.MeshStandardMaterial({ color: teamObj.primary, roughness: 0.5 });
+            const shortsMat = new THREE.MeshStandardMaterial({ color: teamObj.secondary, roughness: 0.6 });
+            const skinMat = new THREE.MeshStandardMaterial({ color: info.skin || '#c68642', roughness: 0.55 });
+            const shoeMat = new THREE.MeshStandardMaterial({ color: 0xffffff });
+
+            // Tronco
+            const torso = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.62, 0.26), jerseyMat);
+            torso.position.y = 1.15;
+            torso.castShadow = true;
+            group.add(torso);
+
+            // Shorts
+            const shorts = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.28, 0.26), shortsMat);
+            shorts.position.y = 0.72;
+            group.add(shorts);
+
+            // Cabeça
+            const head = new THREE.Mesh(new THREE.SphereGeometry(0.17, 16, 16), skinMat);
+            head.position.y = 1.66;
+            head.castShadow = true;
+            group.add(head);
+
+            // Braços
+            const leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.52, 0.13), skinMat);
+            leftArm.position.set(-0.32, 1.15, 0);
+            group.add(leftArm);
+
+            const rightArm = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.52, 0.13), skinMat);
+            rightArm.position.set(0.32, 1.15, 0);
+            group.add(rightArm);
+
+            // Pernas + Tênis
+            const leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.56, 0.15), skinMat);
+            leftLeg.position.set(-0.13, 0.34, 0);
+            group.add(leftLeg);
+
+            const rightLeg = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.56, 0.15), skinMat);
+            rightLeg.position.set(0.13, 0.34, 0);
+            group.add(rightLeg);
+
+            const leftShoe = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.1, 0.24), shoeMat);
+            leftShoe.position.set(-0.13, 0.05, 0.04);
+            group.add(leftShoe);
+
+            const rightShoe = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.1, 0.24), shoeMat);
+            rightShoe.position.set(0.13, 0.05, 0.04);
+            group.add(rightShoe);
+
+            // Indicador no chão para jogador ativo
+            const ring = new THREE.Mesh(
+                new THREE.RingGeometry(0.38, 0.52, 24),
+                new THREE.MeshBasicMaterial({ color: teamSide === 'home' ? 0xfbbf24 : 0x38bdf8, side: THREE.DoubleSide })
+            );
+            ring.rotation.x = -Math.PI / 2;
+            ring.position.y = 0.02;
+            ring.visible = isUser;
+            group.add(ring);
+
+            // Nome flutuante
+            const label = createNameLabelSprite(info.num, info.name, teamSide === 'home' ? '#fbbf24' : '#38bdf8');
+            label.position.y = 2.15;
+            group.add(label);
+
+            group.position.copy(startPos);
+            scene.add(group);
+
+            return {
+                team: teamSide,
+                name: info.name,
+                number: info.num,
+                isCareerPro: !!info.isCareerPro,
+                mesh: group,
+                ring,
+                leftArm,
+                rightArm,
+                leftLeg,
+                rightLeg,
+                vel: new THREE.Vector3(),
+                animPhase: Math.random() * 6,
+                shootAnimTimer: 0
+            };
+        }
+
+        function clearPlayers() {
+            players.forEach(p => scene.remove(p.mesh));
+            players.length = 0;
+        }
+
+        function spawnTeams(possessionTeam = 'home') {
+            clearPlayers();
+            const homeSpots = [
+                new THREE.Vector3(-4.5, 0, 0),
+                new THREE.Vector3(-6.5, 0, -3.5),
+                new THREE.Vector3(-6.5, 0, 3.5)
+            ];
+            const awaySpots = [
+                new THREE.Vector3(4.5, 0, 0),
+                new THREE.Vector3(6.5, 0, -3.5),
+                new THREE.Vector3(6.5, 0, 3.5)
+            ];
+
+            gameState.homeTeam.roster.forEach((r, idx) => {
+                players.push(createPlayerEntity('home', r, homeSpots[idx], idx === 0));
+            });
+            gameState.awayTeam.roster.forEach((r, idx) => {
+                players.push(createPlayerEntity('away', r, awaySpots[idx], false));
+            });
+
+            setControlledPlayer(players[0]);
+            p2ControlledPlayer = players[3];
+            if (gameState.mode === 'local2p') p2ControlledPlayer.ring.visible = true;
+
+            const holder = possessionTeam === 'home' ? players[0] : players[3];
+            giveBallTo(holder);
+        }
+
+        function setControlledPlayer(p) {
+            if (!p) return;
+            players.forEach(pl => {
+                if (pl.team === 'home') pl.ring.visible = (pl === p);
+            });
+            controlledPlayer = p;
+        }
+
+        function giveBallTo(player) {
+            gameState.ballState = 'held';
+            gameState.ballHolder = player;
+            gameState.shotClock = 24;
+            if (player.team === 'home' && gameState.mode !== 'career') {
+                setControlledPlayer(player);
+            } else if (player.team === 'away' && gameState.mode === 'local2p') {
+                p2ControlledPlayer = player;
+            }
+        }
+
+        // ==========================================
+        // 8. INÍCIO DE PARTIDA & AÇÕES DE JOGO
+        // ==========================================
+        function launchMatchWithTeams(home, away, mode = 'kickoff') {
+            try {
+                AudioEngine.init();
+                gameState.homeTeam = home;
+                gameState.awayTeam = away;
+                gameState.mode = mode;
+                gameState.homeScore = 0;
+                gameState.awayScore = 0;
+                gameState.quarter = 1;
+                gameState.clock = 120;
+                gameState.shotClock = 24;
+                gameState.careerPoints = 0;
+                gameState.careerGradeScore = 65;
+                gameState.active = true;
+
+                // Atualiza piso da quadra com cores do time da casa
+                if (courtFloorMesh) {
+                    courtFloorMesh.material.map = buildCourtTexture(home.primary, home.secondary, home.abbr);
+                    courtFloorMesh.material.needsUpdate = true;
+                }
+
+                // Atualiza HUD
+                document.getElementById('hud-home-abbr').textContent = home.abbr;
+                document.getElementById('hud-away-abbr').textContent = away.abbr;
+                document.getElementById('hud-home-color').style.backgroundColor = home.primary;
+                document.getElementById('hud-away-color').style.backgroundColor = away.primary;
+                document.getElementById('hud-home-score').textContent = '0';
+                document.getElementById('hud-away-score').textContent = '0';
+
+                document.getElementById('hud-career-badge').classList.toggle('hidden', mode !== 'career');
+                document.getElementById('online-reactions-bar').classList.toggle('hidden', mode !== 'online');
+
+                document.getElementById('splash-screen').classList.add('hidden');
+                document.getElementById('menu-overlay').classList.add('hidden');
+                document.getElementById('gameover-modal').classList.add('hidden');
+                document.getElementById('hud-overlay').classList.remove('hidden');
+
+                spawnTeams('home');
+                AudioEngine.whistle();
+                CommentaryEngine.say(`Bola ao alto! ${home.name} contra ${away.name}!`, true);
+            } catch (err) {
+                console.error('Erro ao iniciar partida:', err);
+            }
+        }
+
+        function startMatch() {
+            launchMatchWithTeams(gameState.homeTeam, gameState.awayTeam, 'kickoff');
+        }
+
+        function startLocalMultiplayerMatch() {
+            launchMatchWithTeams(gameState.homeTeam, gameState.awayTeam, 'local2p');
+        }
+
+        function returnToMenu() {
+            gameState.active = false;
+            gameState.shotCharging = false;
+            document.getElementById('shot-meter-box').classList.add('hidden');
+            document.getElementById('hud-overlay').classList.add('hidden');
+            document.getElementById('gameover-modal').classList.add('hidden');
+            document.getElementById('menu-overlay').classList.remove('hidden');
+        }
+
+        function cycleCameraMode() {
+            const modes = ['MOBILE PRO', '2K', 'TV'];
+            const next = modes[(modes.indexOf(gameState.cameraMode) + 1) % modes.length];
+            gameState.cameraMode = next;
+            document.getElementById('hud-cam-label').textContent = next;
+            showEventToast('CÂMERA: ' + next);
+        }
+
+        let toastTimeout = null;
+        function showEventToast(msg) {
+            const el = document.getElementById('event-toast');
+            if (!el) return;
+            el.textContent = msg;
+            el.style.opacity = '1';
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => { el.style.opacity = '0'; }, 1600);
+        }
+
+        // Ação Primária: Carregar Arremesso (Ataque) ou Toco/Roubo (Defesa)
+        function handlePrimaryActionDown() {
+            if (!gameState.active || !controlledPlayer) return;
+            if (gameState.ballState === 'held' && gameState.ballHolder === controlledPlayer) {
+                gameState.shotCharging = true;
+                gameState.shotPower = 0;
+                document.getElementById('shot-meter-box').classList.remove('hidden');
+            } else {
+                attemptStealOrBlock(controlledPlayer);
+            }
+        }
+
+        function handlePrimaryActionUp() {
+            if (!gameState.shotCharging) return;
+            gameState.shotCharging = false;
+            document.getElementById('shot-meter-box').classList.add('hidden');
+            if (gameState.ballState === 'held' && gameState.ballHolder === controlledPlayer) {
+                releaseShot(controlledPlayer, gameState.shotPower);
+            }
+        }
+
+        // Ação Secundária: Passar Bola (Ataque) ou Trocar Defensor / Roubar (Defesa)
+        function handleSecondaryAction() {
+            if (!gameState.active || !controlledPlayer) return;
+            if (gameState.ballState === 'held' && gameState.ballHolder === controlledPlayer) {
+                passBallFrom(controlledPlayer);
+            } else {
+                // Troca para o companheiro mais próximo da bola
+                const teammates = players.filter(p => p.team === 'home');
+                let best = teammates[0];
+                let minD = Infinity;
+                teammates.forEach(t => {
+                    const d = t.mesh.position.distanceTo(ballMesh.position);
+                    if (d < minD) { minD = d; best = t; }
+                });
+                if (gameState.mode !== 'career') setControlledPlayer(best);
+                attemptStealOrBlock(best);
+            }
+        }
+
+        function passBallFrom(passer) {
+            const mates = players.filter(p => p.team === passer.team && p !== passer);
+            if (mates.length === 0) return;
+            const target = mates[Math.floor(Math.random() * mates.length)];
+            gameState.ballState = 'pass';
+            gameState.ballHolder = null;
+            shotStartPos.copy(ballMesh.position);
+            shotTargetPos.copy(target.mesh.position).add(new THREE.Vector3(0, 1.2, 0));
+            shotFlightTime = 0;
+            shotFlightDuration = 0.28;
+            ballMesh.userData.passTarget = target;
+            AudioEngine.beep(340, 0.08, 'sine', 0.12);
+        }
+
+        function releaseShot(shooter, power) {
+            const targetHoopX = shooter.team === 'home' ? HOOP_X : -HOOP_X;
+            const hoopPos = new THREE.Vector3(targetHoopX, HOOP_Y, 0);
+            const dist = shooter.mesh.position.distanceTo(new THREE.Vector3(targetHoopX, 0, 0));
+
+            gameState.ballState = 'shot';
+            gameState.ballHolder = null;
+            gameState.lastShooter = shooter;
+            gameState.isThreePointAttempt = dist > 7.2;
+            gameState.isDunkAttempt = dist < 2.6;
+
+            shooter.shootAnimTimer = 0.45;
+            shotStartPos.copy(shooter.mesh.position).add(new THREE.Vector3(0, 2.0, 0));
+            shotFlightTime = 0;
+            shotFlightDuration = gameState.isDunkAttempt ? 0.35 : Math.min(1.05, 0.55 + dist * 0.032);
+
+            // Timing perfeito na zona verde (0.68 a 0.86)
+            const isGreen = power >= 0.66 && power <= 0.88;
+            let accuracy = isGreen ? 0.94 : Math.max(0.28, 0.78 - Math.abs(0.77 - power) * 1.4);
+            if (gameState.isDunkAttempt) accuracy = 0.95;
+            if (shooter.isCareerPro) accuracy = Math.min(0.98, accuracy + (careerState.stats.threePt - 75) * 0.004);
+
+            shotWillScore = Math.random() < accuracy;
+            if (shotWillScore) {
+                shotTargetPos.copy(hoopPos);
+                if (isGreen && !gameState.isDunkAttempt) showEventToast('TIMING PERFEITO! 💚');
+                if (gameState.isDunkAttempt) showEventToast('ENTERROU! 🔥');
+            } else {
+                shotTargetPos.copy(hoopPos).add(new THREE.Vector3((Math.random() - 0.5) * 0.65, 0.15, (Math.random() - 0.5) * 0.65));
+            }
+            AudioEngine.beep(480, 0.1, 'triangle', 0.14);
+        }
+
+        function attemptStealOrBlock(defender) {
+            defender.shootAnimTimer = 0.3;
+            if (gameState.ballState === 'held' && gameState.ballHolder && gameState.ballHolder.team !== defender.team) {
+                const d = defender.mesh.position.distanceTo(gameState.ballHolder.mesh.position);
+                if (d < 1.35 && Math.random() < 0.42) {
+                    giveBallTo(defender);
+                    AudioEngine.swish();
+                    triggerHaptic(40);
+                    showEventToast('ROUBO DE BOLA! 🛡️');
+                    CommentaryEngine.say(`Que roubo de bola sensacional de ${defender.name}!`);
+                    if (defender.isCareerPro) updateCareerGrade(+6);
+                }
+            } else if (gameState.ballState === 'shot') {
+                const d = defender.mesh.position.distanceTo(ballMesh.position);
+                if (d < 1.5 && ballMesh.position.y < 3.1 && Math.random() < 0.45) {
+                    gameState.ballState = 'loose';
+                    ballVel.set((Math.random() - 0.5) * 5, 2.5, (Math.random() - 0.5) * 5);
+                    AudioEngine.rim();
+                    triggerHaptic(50);
+                    showEventToast('TOCAAAAÇO! ✋');
+                    CommentaryEngine.say(`TOCAAAAÇO! ${defender.name} fechou a porta!`, true);
+                    if (defender.isCareerPro) updateCareerGrade(+8);
+                }
+            }
+        }
+
+        function updateCareerGrade(delta) {
+            gameState.careerGradeScore = Math.max(0, Math.min(100, gameState.careerGradeScore + delta));
+            const g = gameState.careerGradeScore >= 90 ? 'A+' : gameState.careerGradeScore >= 80 ? 'A' : gameState.careerGradeScore >= 70 ? 'B' : 'C';
+            document.getElementById('hud-career-grade').textContent = g;
+            document.getElementById('hud-career-pts').textContent = gameState.careerPoints;
+        }
+
+        function handleBasketScored(scoringTeam) {
+            const pts = gameState.isThreePointAttempt ? 3 : 2;
+            if (scoringTeam === 'home') {
+                gameState.homeScore += pts;
+                document.getElementById('hud-home-score').textContent = gameState.homeScore;
+            } else {
+                gameState.awayScore += pts;
+                document.getElementById('hud-away-score').textContent = gameState.awayScore;
+            }
+
+            if (gameState.lastShooter && gameState.lastShooter.isCareerPro) {
+                gameState.careerPoints += pts;
+                updateCareerGrade(pts === 3 ? +10 : +7);
+            }
+
+            AudioEngine.swish();
+            triggerHaptic(45);
+            gameState.crowdCheerTimer = 2.5;
+
+            const shooterName = gameState.lastShooter ? gameState.lastShooter.name : 'Ataque';
+            if (pts === 3) {
+                showEventToast(`CESTA DE 3! +3 PTS 🔥`);
+                CommentaryEngine.say(`DE TRÊS PONTOS! ${shooterName} converte de longa distância!`, true);
+            } else {
+                showEventToast(`CESTA! +2 PTS 🏀`);
+                CommentaryEngine.say(`Cesta de ${shooterName}! Mais dois pontos no placar!`);
+            }
+
+            // Bola volta para o time que sofreu a cesta
+            const nextTeam = scoringTeam === 'home' ? 'away' : 'home';
+            const inbounder = players.find(p => p.team === nextTeam);
+            if (inbounder) {
+                inbounder.mesh.position.set(nextTeam === 'home' ? -11.5 : 11.5, 0, 0);
+                giveBallTo(inbounder);
+            }
+        }
+
+        // ==========================================
+        // 9. CONTROLES (TECLADO + JOYSTICK ANALÓGICO 360°)
+        // ==========================================
+        const keys = {};
+        let turboActive = false;
+        const joyInput = { x: 0, z: 0 };
+
+        function setTurbo(val) { turboActive = val; }
+
+        window.addEventListener('keydown', (e) => {
+            keys[e.code] = true;
+            if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) handlePrimaryActionDown(); }
+            if (e.code === 'KeyE') handleSecondaryAction();
+            if (e.code === 'KeyV') cycleCameraMode();
+            if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') setTurbo(true);
+            if (e.code === 'Enter' && gameState.mode === 'local2p' && p2ControlledPlayer) {
+                if (gameState.ballHolder === p2ControlledPlayer) releaseShot(p2ControlledPlayer, 0.77);
+                else attemptStealOrBlock(p2ControlledPlayer);
+            }
+            if (e.code === 'KeyP' && gameState.mode === 'local2p' && p2ControlledPlayer) {
+                if (gameState.ballHolder === p2ControlledPlayer) passBallFrom(p2ControlledPlayer);
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            keys[e.code] = false;
+            if (e.code === 'Space') handlePrimaryActionUp();
+            if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') setTurbo(false);
+        });
+
+        // Joystick Analógico Virtual 360°
+        const joyZone = document.getElementById('joystick-zone');
+        const joyKnob = document.getElementById('joystick-knob');
+        let joyActive = false;
+
+        function updateJoystickFromClient(clientX, clientY) {
+            const rect = joyZone.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+            const maxR = rect.width * 0.36;
+            let dx = clientX - cx;
+            let dy = clientY - cy;
+            const dist = Math.hypot(dx, dy);
+            if (dist > maxR) {
+                dx = (dx / dist) * maxR;
+                dy = (dy / dist) * maxR;
+            }
+            joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+            joyInput.x = dx / maxR;
+            joyInput.z = dy / maxR;
+        }
+
+        function resetJoystick() {
+            joyActive = false;
+            joyKnob.style.transform = 'translate(0px, 0px)';
+            joyInput.x = 0;
+            joyInput.z = 0;
+        }
+
+        joyZone.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            joyActive = true;
+            updateJoystickFromClient(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: false });
+
+        joyZone.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            if (joyActive) updateJoystickFromClient(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: false });
+
+        joyZone.addEventListener('touchend', resetJoystick);
+        joyZone.addEventListener('mousedown', (e) => { joyActive = true; updateJoystickFromClient(e.clientX, e.clientY); });
+        window.addEventListener('mousemove', (e) => { if (joyActive) updateJoystickFromClient(e.clientX, e.clientY); });
+        window.addEventListener('mouseup', () => { if (joyActive) resetJoystick(); });
+
+        // ==========================================
+        // 10. LOOP DE FÍSICA, IA, CÂMERA MOBILE PRO & RENDER
+        // ==========================================
+        function updateGame(dt) {
+            // Animação da torcida
+            const cheerBoost = gameState.crowdCheerTimer > 0 ? 1 : 0;
+            if (gameState.crowdCheerTimer > 0) gameState.crowdCheerTimer -= dt;
+            const tNow = performance.now() * 0.004;
+            crowdFans.forEach(fan => {
+                const amp = cheerBoost ? 0.32 : 0.05;
+                fan.position.y = fan.userData.baseY + Math.abs(Math.sin(tNow * (cheerBoost ? 2.8 : 1) + fan.userData.phase)) * amp;
+            });
+
+            if (!gameState.active) {
+                // Câmera orbital suave na tela inicial / menu
+                camera.position.x = Math.sin(tNow * 0.15) * 14;
+                camera.position.z = Math.cos(tNow * 0.15) * 16;
+                camera.position.y = 11;
+                camera.lookAt(0, 1.5, 0);
+                return;
+            }
+
+            // Cronômetros
+            gameState.clock -= dt;
+            if (gameState.clock <= 0) {
+                if (gameState.quarter < 4) {
+                    gameState.quarter++;
+                    gameState.clock = 120;
+                    document.getElementById('hud-quarter').textContent = `${gameState.quarter}º Q`;
+                    AudioEngine.whistle();
+                    CommentaryEngine.say(`Começa o ${gameState.quarter}º quarto!`, true);
+                } else {
+                    finishMatch();
+                    return;
+                }
+            }
+            const mins = Math.floor(Math.max(0, gameState.clock) / 60);
+            const secs = Math.floor(Math.max(0, gameState.clock) % 60);
+            document.getElementById('hud-clock').textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+            if (gameState.ballState === 'held') {
+                gameState.shotClock -= dt;
+                if (gameState.shotClock <= 0) {
+                    AudioEngine.whistle();
+                    CommentaryEngine.say('Estouro dos 24 segundos! Posse invertida.');
+                    const nextTeam = gameState.ballHolder.team === 'home' ? 'away' : 'home';
+                    giveBallTo(players.find(p => p.team === nextTeam));
+                }
+            }
+            document.getElementById('hud-shotclock').textContent = Math.ceil(Math.max(0, gameState.shotClock));
+
+            // Barra de Arremesso (Shot Meter)
+            if (gameState.shotCharging) {
+                gameState.shotPower += dt * 1.15;
+                document.getElementById('shot-meter-fill').style.width = `${Math.min(100, gameState.shotPower * 100)}%`;
+                if (gameState.shotPower >= 1.05) handlePrimaryActionUp();
+            }
+
+            // Atualiza rótulos dos botões mobile conforme posse
+            const hasBall = gameState.ballState === 'held' && gameState.ballHolder === controlledPlayer;
+            document.getElementById('btn-primary-label').textContent = hasBall ? 'CHUTAR' : 'TOCO/ROUBO';
+            document.getElementById('btn-secondary-label').textContent = hasBall ? 'PASSAR' : 'TROCAR';
+
+            // Movimento do Jogador 1 (Alinhado à câmera!)
+            let inX = joyInput.x;
+            let inZ = joyInput.z;
+            if (keys['KeyW'] || (gameState.mode !== 'local2p' && keys['ArrowUp'])) inZ -= 1;
+            if (keys['KeyS'] || (gameState.mode !== 'local2p' && keys['ArrowDown'])) inZ += 1;
+            if (keys['KeyA'] || (gameState.mode !== 'local2p' && keys['ArrowLeft'])) inX -= 1;
+            if (keys['KeyD'] || (gameState.mode !== 'local2p' && keys['ArrowRight'])) inX += 1;
+
+            if (controlledPlayer) {
+                let worldVX = inX;
+                let worldVZ = inZ;
+                // Nas câmeras 2K e MOBILE PRO olhamos da esquerda para a direita (+X), então "cima/frente" (-Z na tela) vira +X na quadra!
+                if (gameState.cameraMode !== 'TV') {
+                    worldVX = -inZ;
+                    worldVZ = inX;
+                }
+                const mag = Math.hypot(worldVX, worldVZ);
+                const baseSpd = turboActive ? 7.8 : 5.4;
+                if (mag > 0.05) {
+                    controlledPlayer.vel.set((worldVX / mag) * baseSpd, 0, (worldVZ / mag) * baseSpd);
+                } else {
+                    controlledPlayer.vel.set(0, 0, 0);
+                }
+            }
+
+            // Movimento do Jogador 2 no Multiplayer Local
+            if (gameState.mode === 'local2p' && p2ControlledPlayer) {
+                let p2x = (keys['ArrowRight'] ? 1 : 0) - (keys['ArrowLeft'] ? 1 : 0);
+                let p2z = (keys['ArrowDown'] ? 1 : 0) - (keys['ArrowUp'] ? 1 : 0);
+                const m2 = Math.hypot(p2x, p2z);
+                p2ControlledPlayer.vel.set(m2 > 0 ? (p2x / m2) * 5.6 : 0, 0, m2 > 0 ? (p2z / m2) * 5.6 : 0);
+            }
+
+            // IA dos demais jogadores
+            players.forEach(p => {
+                if (p === controlledPlayer) return;
+                if (gameState.mode === 'local2p' && p === p2ControlledPlayer) return;
+
+                const target = new THREE.Vector3();
+                if (gameState.ballState === 'loose') {
+                    target.copy(ballMesh.position);
+                } else if (gameState.ballHolder && gameState.ballHolder.team === p.team) {
+                    // Companheiros abrem espaço no ataque
+                    const atkX = p.team === 'home' ? 8.5 : -8.5;
+                    const laneZ = (players.indexOf(p) % 3 - 1) * 4.2;
+                    target.set(atkX, 0, laneZ);
+                } else if (gameState.ballHolder) {
+                    // Defesa marca o portador ou a cesta
+                    const defX = p.team === 'home' ? -9.5 : 9.5;
+                    target.lerpVectors(gameState.ballHolder.mesh.position, new THREE.Vector3(defX, 0, 0), 0.35);
+                }
+
+                const diff = target.sub(p.mesh.position);
+                diff.y = 0;
+                if (diff.length() > 0.5) {
+                    diff.normalize().multiplyScalar(4.5);
+                    p.vel.copy(diff);
+                } else {
+                    p.vel.set(0, 0, 0);
+                }
+
+                // IA arremessa ou passa quando está com a bola
+                if (gameState.ballState === 'held' && gameState.ballHolder === p) {
+                    const hoopX = p.team === 'home' ? HOOP_X : -HOOP_X;
+                    const distToHoop = Math.abs(hoopX - p.mesh.position.x);
+                    if (distToHoop < 7.5 && Math.random() < dt * 0.9) {
+                        releaseShot(p, 0.75);
+                    } else if (Math.random() < dt * 0.45) {
+                        passBallFrom(p);
+                    }
+                }
+            });
+
+            // Aplica movimento e animação nos jogadores
+            players.forEach(p => {
+                p.mesh.position.addScaledVector(p.vel, dt);
+                p.mesh.position.x = Math.max(-COURT_HALF_X + 0.5, Math.min(COURT_HALF_X - 0.5, p.mesh.position.x));
+                p.mesh.position.z = Math.max(-COURT_HALF_Z + 0.5, Math.min(COURT_HALF_Z - 0.5, p.mesh.position.z));
+
+                const spd = p.vel.length();
+                if (spd > 0.2) {
+                    p.mesh.rotation.y = Math.atan2(p.vel.x, p.vel.z);
+                    p.animPhase += dt * spd * 2.2;
+                    p.leftLeg.rotation.x = Math.sin(p.animPhase) * 0.55;
+                    p.rightLeg.rotation.x = -Math.sin(p.animPhase) * 0.55;
+                    p.leftArm.rotation.x = -Math.sin(p.animPhase) * 0.45;
+                    p.rightArm.rotation.x = Math.sin(p.animPhase) * 0.45;
+                } else {
+                    p.leftLeg.rotation.x = 0;
+                    p.rightLeg.rotation.x = 0;
+                    p.leftArm.rotation.x = 0;
+                    p.rightArm.rotation.x = 0;
+                }
+
+                if (p.shootAnimTimer > 0) {
+                    p.shootAnimTimer -= dt;
+                    p.rightArm.rotation.x = -2.4;
+                    p.leftArm.rotation.x = -2.1;
+                }
+            });
+
+            // Física da Bola
+            if (gameState.ballState === 'held' && gameState.ballHolder) {
+                const h = gameState.ballHolder;
+                const fwdX = Math.sin(h.mesh.rotation.y) * 0.42;
+                const fwdZ = Math.cos(h.mesh.rotation.y) * 0.42;
+                const bounceY = 0.52 + Math.abs(Math.sin(performance.now() * 0.011)) * 0.42;
+                ballMesh.position.set(h.mesh.position.x + fwdX, bounceY, h.mesh.position.z + fwdZ);
+            } else if (gameState.ballState === 'pass') {
+                shotFlightTime += dt;
+                const t = Math.min(1, shotFlightTime / shotFlightDuration);
+                ballMesh.position.lerpVectors(shotStartPos, shotTargetPos, t);
+                ballMesh.position.y += Math.sin(t * Math.PI) * 0.65;
+                if (t >= 1 && ballMesh.userData.passTarget) {
+                    giveBallTo(ballMesh.userData.passTarget);
+                }
+            } else if (gameState.ballState === 'shot') {
+                shotFlightTime += dt;
+                const t = Math.min(1, shotFlightTime / shotFlightDuration);
+                ballMesh.position.lerpVectors(shotStartPos, shotTargetPos, t);
+                const arcHeight = gameState.isDunkAttempt ? 1.35 : 2.85;
+                ballMesh.position.y += Math.sin(t * Math.PI) * arcHeight;
+
+                if (t >= 1) {
+                    if (shotWillScore) {
+                        handleBasketScored(gameState.lastShooter ? gameState.lastShooter.team : 'home');
+                    } else {
+                        gameState.ballState = 'loose';
+                        const bounceDir = ballMesh.position.x > 0 ? -1 : 1;
+                        ballVel.set(bounceDir * (2.5 + Math.random() * 2), 3.4, (Math.random() - 0.5) * 4);
+                        AudioEngine.rim();
+                        CommentaryEngine.say('Bate no aro e sai! Disputa de rebote!');
+                    }
+                }
+            } else if (gameState.ballState === 'loose') {
+                ballVel.y -= 13.5 * dt;
+                ballMesh.position.addScaledVector(ballVel, dt);
+                if (ballMesh.position.y <= 0.16) {
+                    ballMesh.position.y = 0.16;
+                    ballVel.y = Math.abs(ballVel.y) * 0.62;
+                    ballVel.x *= 0.88;
+                    ballVel.z *= 0.88;
+                    if (ballVel.y > 0.6) AudioEngine.bounce();
+                }
+
+                // Regra de Bola Fora (Out of Bounds)
+                if (Math.abs(ballMesh.position.x) > COURT_HALF_X + 0.3 || Math.abs(ballMesh.position.z) > COURT_HALF_Z + 0.3) {
+                    AudioEngine.whistle();
+                    const nextTeam = (gameState.lastShooter && gameState.lastShooter.team === 'home') ? 'away' : 'home';
+                    showEventToast('BOLA FORA!');
+                    CommentaryEngine.say('Bola fora de quadra! Posse invertida.');
+                    const inbounder = players.find(p => p.team === nextTeam);
+                    if (inbounder) {
+                        inbounder.mesh.position.set(Math.max(-12, Math.min(12, ballMesh.position.x)), 0, 0);
+                        giveBallTo(inbounder);
+                    }
+                } else {
+                    // Coleta de Rebote
+                    for (const p of players) {
+                        if (p.mesh.position.distanceTo(ballMesh.position) < 1.15 && ballMesh.position.y < 2.2) {
+                            giveBallTo(p);
+                            showEventToast(`REBOTE • ${p.name.toUpperCase()}`);
+                            break;
+                        }
+                    }
+                }
+            }
+
+            // ==========================================
+            // CÂMERA MOBILE PRO / 2K / TV DINÂMICA
+            // ==========================================
+            const isPortrait = window.innerHeight > window.innerWidth;
+            const focusObj = (gameState.ballState === 'shot') ? ballMesh : (controlledPlayer ? controlledPlayer.mesh : ballMesh);
+
+            if (gameState.cameraMode === 'MOBILE PRO') {
+                camera.fov = isPortrait ? 68 : 54;
+                camera.updateProjectionMatrix();
+                const targetCamPos = new THREE.Vector3(
+                    focusObj.position.x - (isPortrait ? 9.5 : 8.5),
+                    isPortrait ? 8.2 : 6.6,
+                    focusObj.position.z * 0.72
+                );
+                camera.position.lerp(targetCamPos, Math.min(1, dt * 6));
+                const lookTarget = new THREE.Vector3(
+                    Math.min(HOOP_X, focusObj.position.x + 5.8),
+                    1.65,
+                    focusObj.position.z * 0.55
+                );
+                camera.lookAt(lookTarget);
+            } else if (gameState.cameraMode === '2K') {
+                camera.fov = isPortrait ? 65 : 52;
+                camera.updateProjectionMatrix();
+                const targetCamPos = new THREE.Vector3(
+                    focusObj.position.x - 7.2,
+                    5.2,
+                    focusObj.position.z * 0.85
+                );
+                camera.position.lerp(targetCamPos, Math.min(1, dt * 6.5));
+                camera.lookAt(focusObj.position.x + 6.5, 1.7, focusObj.position.z * 0.6);
+            } else {
+                // Câmera Transmissão TV
+                camera.fov = isPortrait ? 64 : 50;
+                camera.updateProjectionMatrix();
+                const targetCamPos = new THREE.Vector3(focusObj.position.x * 0.65, 13.5, 17.5);
+                camera.position.lerp(targetCamPos, Math.min(1, dt * 5));
+                camera.lookAt(focusObj.position.x * 0.75, 1.2, 0);
+            }
+        }
+
+        function finishMatch() {
+            gameState.active = false;
+            AudioEngine.whistle();
+            const won = gameState.homeScore >= gameState.awayScore;
+            document.getElementById('gameover-title').textContent = won ? '🏆 VITÓRIA!' : 'FIM DE JOGO';
+            document.getElementById('gameover-subtitle').textContent = `${gameState.homeTeam.name} vs ${gameState.awayTeam.name}`;
+            document.getElementById('gameover-score').textContent = `${gameState.homeScore} x ${gameState.awayScore}`;
+
+            const rewardsBox = document.getElementById('career-rewards-box');
+            if (gameState.mode === 'career' || gameState.mode === 'dynasty') {
+                rewardsBox.classList.remove('hidden');
+                const earnedVC = (won ? 500 : 250) + (gameState.careerPoints >= 6 ? 450 : 0);
+                const earnedFans = won ? 850 : 300;
+                careerState.vc += earnedVC;
+                careerState.fans += earnedFans;
+                if (gameState.mode === 'career') {
+                    if (won) careerState.wins++; else careerState.losses++;
+                    careerState.gameNum++;
+                }
+                document.getElementById('reward-vc').textContent = `+${earnedVC} VC`;
+                document.getElementById('reward-fans').textContent = `+${earnedFans} Fãs`;
+                document.getElementById('reward-points').textContent = gameState.mode === 'dynasty' ? 'Hoops Dynasty' : `${gameState.careerPoints} Pts`;
+                saveCareerToCloud();
+            } else {
+                rewardsBox.classList.add('hidden');
+            }
+
+            document.getElementById('hud-overlay').classList.add('hidden');
+            document.getElementById('gameover-modal').classList.remove('hidden');
+            CommentaryEngine.say(won ? 'Fim de jogo! Grande vitória na arena!' : 'Fim de partida! Que espetáculo de basquete!', true);
+        }
+
+        // ==========================================
+        // 11. HOOPS DYNASTY (COLECIONÁVEIS & ESCALAÇÃO) + NUVEM
+        // ==========================================
+        const DYNASTY_CARDS_POOL = [
+            { id: 'c_yago', num: 2, name: 'Yago Santos', ovr: 86, tier: 'gold', league: 'BRA', skin: '#c68642' },
+            { id: 'c_reaves', num: 15, name: 'Austin Reaves', ovr: 85, tier: 'gold', league: 'LAL', skin: '#f1c27d' },
+            { id: 'c_lucas', num: 9, name: 'Lucas Dias', ovr: 87, tier: 'gold', league: 'FRA', skin: '#e0ac69' },
+            { id: 'c_caboclo', num: 51, name: 'Bruno Caboclo', ovr: 88, tier: 'gold', league: 'BRA', skin: '#4a2c18' },
+            { id: 'c_alexey', num: 4, name: 'Alexey Borges', ovr: 86, tier: 'gold', league: 'FLA', skin: '#e0ac69' },
+            { id: 'c_brown', num: 7, name: 'Jaylen Brown', ovr: 91, tier: 'gold', league: 'BOS', skin: '#6b4226' },
+            { id: 'c_wemby', num: 32, name: 'V. Wembanyama', ovr: 94, tier: 'legend', league: 'FRA', skin: '#6b4226' },
+            { id: 'c_tatum', num: 0, name: 'Jayson Tatum', ovr: 95, tier: 'legend', league: 'BOS', skin: '#8d5524' },
+            { id: 'c_giannis', num: 34, name: 'G. Antetokounmpo', ovr: 96, tier: 'legend', league: 'MIL', skin: '#4a2c18' },
+            { id: 'c_jokic', num: 15, name: 'Nikola Jokic', ovr: 97, tier: 'legend', league: 'DEN', skin: '#ffdbac' },
+            { id: 'c_curry', num: 30, name: 'Stephen Curry', ovr: 97, tier: 'legend', league: 'GSW', skin: '#c68642' },
+            { id: 'c_lebron', num: 23, name: 'LeBron James', ovr: 98, tier: 'legend', league: 'LAL', skin: '#6b4226' }
+        ];
+
+        const dynastyState = {
+            clubName: 'Dream Hoops FC',
+            collection: [
+                DYNASTY_CARDS_POOL[0],
+                DYNASTY_CARDS_POOL[1],
+                DYNASTY_CARDS_POOL[2]
+            ],
+            lineupIds: ['c_yago', 'c_reaves', 'c_lucas']
+        };
+
+        function updateDynastyClubName() {
+            const inp = document.getElementById('dynasty-club-name');
+            if (inp) dynastyState.clubName = inp.value.trim() || 'Dream Hoops FC';
+            saveCareerToCloud();
+        }
+
+        function setDynastyStarter(cardId) {
+            if (dynastyState.lineupIds.includes(cardId)) return;
+            dynastyState.lineupIds.shift();
+            dynastyState.lineupIds.push(cardId);
+            AudioEngine.beep(520, 0.08, 'sine', 0.14);
+            renderDynastyUI();
+            saveCareerToCloud();
+        }
+
+        function openDynastyPack(packType) {
+            const cost = packType === 'legend' ? 900 : 400;
+            if (careerState.vc < cost) {
+                showEventToast('VC INSUFICIENTE!');
+                return;
+            }
+            careerState.vc -= cost;
+            const candidates = DYNASTY_CARDS_POOL.filter(c => packType === 'legend' ? c.ovr >= 91 : c.ovr <= 91);
+            const pulled = candidates[Math.floor(Math.random() * candidates.length)];
+
+            const alreadyHas = dynastyState.collection.some(c => c.id === pulled.id);
+            if (!alreadyHas) {
+                dynastyState.collection.push(pulled);
+            } else {
+                careerState.vc += Math.round(cost * 0.5);
+            }
+
+            AudioEngine.swish();
+            triggerHaptic(50);
+
+            const revealBox = document.getElementById('dynasty-pack-reveal');
+            const cardBg = pulled.tier === 'legend'
+                ? 'from-purple-600 via-amber-500 to-orange-600 border-amber-300'
+                : 'from-amber-500 via-yellow-600 to-amber-700 border-white/40';
+
+            revealBox.innerHTML = `
+                <div class="w-full rounded-xl bg-gradient-to-r ${cardBg} border p-2.5 text-white shadow-xl">
+                    <div class="text-[10px] font-extrabold uppercase tracking-wider">${alreadyHas ? 'CARTA REPETIDA (+50% VC DEVOLVIDO)' : '✨ NOVA CARTA DESBLOQUEADA!'}</div>
+                    <div class="font-sport text-2xl font-black leading-tight mt-0.5">#${pulled.num} ${pulled.name} • OVR ${pulled.ovr}</div>
+                    <div class="text-[10px] font-bold opacity-90">${pulled.league} • ${pulled.tier === 'legend' ? '👑 LENDA ALL-STAR' : '⭐ OURO PRO'}</div>
+                </div>
+            `;
+
+            renderDynastyUI();
+            saveCareerToCloud();
+        }
+
+        function renderDynastyUI() {
+            document.getElementById('dynasty-vc-balance').textContent = careerState.vc.toLocaleString('pt-BR') + ' VC';
+            document.getElementById('dynasty-collection-count').textContent = dynastyState.collection.length;
+
+            const starters = dynastyState.lineupIds
+                .map(id => dynastyState.collection.find(c => c.id === id))
+                .filter(Boolean);
+
+            const avgOvr = starters.length
+                ? Math.round(starters.reduce((acc, c) => acc + c.ovr, 0) / starters.length)
+                : 85;
+            document.getElementById('dynasty-ovr').textContent = avgOvr;
+
+            const lineupBox = document.getElementById('dynasty-starting-lineup');
+            lineupBox.innerHTML = starters.map((c, idx) => {
+                const bg = c.tier === 'legend'
+                    ? 'from-purple-700/90 via-indigo-900 to-amber-600/80 border-amber-300/70'
+                    : 'from-amber-600/85 via-slate-900 to-yellow-700/80 border-amber-400/40';
+                return `<div class="rounded-2xl bg-gradient-to-b ${bg} border p-2.5 text-center shadow-lg flex flex-col justify-between">
+                    <div class="flex items-center justify-between text-[10px] font-extrabold">
+                        <span class="px-1.5 py-0.5 rounded bg-black/40 text-amber-300">${c.ovr}</span>
+                        <span class="text-white/80">${c.league}</span>
+                    </div>
+                    <div class="my-1.5">
+                        <div class="text-xl">🏀</div>
+                        <div class="font-sport text-lg sm:text-xl font-bold leading-tight truncate">#${c.num} ${c.name}</div>
+                    </div>
+                    <div class="text-[9px] uppercase font-extrabold text-emerald-300 bg-black/35 rounded-lg py-0.5">TITULAR ${idx + 1}</div>
+                </div>`;
+            }).join('');
+
+            const colBox = document.getElementById('dynasty-collection-list');
+            colBox.innerHTML = dynastyState.collection.map(c => {
+                const isStarter = dynastyState.lineupIds.includes(c.id);
+                return `<button onclick="setDynastyStarter('${c.id}')" class="text-left p-2 rounded-xl border ${isStarter ? 'bg-emerald-500/15 border-emerald-400/40' : 'bg-slate-900/90 border-white/10 hover:border-amber-400/50'} cursor-pointer">
+                    <div class="flex items-center justify-between text-[10px] font-extrabold">
+                        <span class="text-amber-400">OVR ${c.ovr}</span>
+                        <span class="${isStarter ? 'text-emerald-300' : 'text-slate-400'}">${isStarter ? 'EM QUADRA' : '+ ESCALAR'}</span>
+                    </div>
+                    <div class="font-bold text-xs text-white truncate mt-0.5">#${c.num} ${c.name}</div>
+                </button>`;
+            }).join('');
+        }
+
+        function startDynastyMatch() {
+            updateDynastyClubName();
+            const starters = dynastyState.lineupIds
+                .map(id => dynastyState.collection.find(c => c.id === id))
+                .filter(Boolean);
+            const avgOvr = starters.length
+                ? Math.round(starters.reduce((acc, c) => acc + c.ovr, 0) / starters.length)
+                : 86;
+
+            const customDynastyTeam = {
+                id: 'dynasty_user',
+                name: dynastyState.clubName,
+                abbr: dynastyState.clubName.substring(0, 3).toUpperCase(),
+                primary: '#6d28d9',
+                secondary: '#f59e0b',
+                ovr: avgOvr,
+                atk: avgOvr,
+                def: avgOvr - 1,
+                three: avgOvr + 1,
+                stars: 5,
+                roster: starters.map(s => ({ num: s.num, name: s.name, skin: s.skin }))
+            };
+
+            const rivals = [...LEAGUES_DATA.NBA, ...LEAGUES_DATA.SELECOES];
+            const rival = rivals[Math.floor(Math.random() * rivals.length)];
+            launchMatchWithTeams(customDynastyTeam, rival, 'dynasty');
+            CommentaryEngine.say(`Hoops Dynasty em quadra! ${customDynastyTeam.name} enfrenta ${rival.name}!`, true);
+        }
+
+        const cloudSystem = {
+            ready: false,
+            db: null,
+            user: null,
+            appId: typeof __app_id !== 'undefined' ? __app_id : 'hoops-3d-pro',
+            fs: null
+        };
+
+        async function initCloudStorage() {
+            try {
+                if (typeof __firebase_config === 'undefined') return;
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const appMod = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js');
+                const authMod = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js');
+                const fsMod = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
+
+                const app = appMod.initializeApp(firebaseConfig);
+                const auth = authMod.getAuth(app);
+                const db = fsMod.getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await authMod.signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await authMod.signInAnonymously(auth);
+                }
+
+                cloudSystem.db = db;
+                cloudSystem.user = auth.currentUser;
+                cloudSystem.fs = fsMod;
+                cloudSystem.ready = !!cloudSystem.user;
+
+                if (cloudSystem.ready) {
+                    await loadCareerFromCloud();
+                }
+            } catch (err) {
+                console.warn('Modo offline local ativo:', err);
+            }
+        }
+
+        async function loadCareerFromCloud() {
+            if (!cloudSystem.ready || !cloudSystem.user) return;
+            try {
+                const { doc, getDoc } = cloudSystem.fs;
+                const ref = doc(cloudSystem.db, 'artifacts', cloudSystem.appId, 'users', cloudSystem.user.uid, 'career', 'profile');
+                const snap = await getDoc(ref);
+                if (snap.exists()) {
+                    const data = snap.data();
+                    Object.assign(careerState, data);
+                    if (data.stats) Object.assign(careerState.stats, data.stats);
+                    if (data.dynasty) {
+                        dynastyState.clubName = data.dynasty.clubName || dynastyState.clubName;
+                        if (Array.isArray(data.dynasty.collectionIds)) {
+                            const restored = data.dynasty.collectionIds
+                                .map(id => DYNASTY_CARDS_POOL.find(c => c.id === id))
+                                .filter(Boolean);
+                            if (restored.length >= 3) dynastyState.collection = restored;
+                        }
+                        if (Array.isArray(data.dynasty.lineupIds) && data.dynasty.lineupIds.length === 3) {
+                            dynastyState.lineupIds = data.dynasty.lineupIds;
+                        }
+                        const clubInp = document.getElementById('dynasty-club-name');
+                        if (clubInp) clubInp.value = dynastyState.clubName;
+                    }
+                    const nameInp = document.getElementById('career-name-input');
+                    const numInp = document.getElementById('career-num-input');
+                    const archSel = document.getElementById('career-archetype');
+                    const teamSel = document.getElementById('career-team-select');
+                    if (nameInp) nameInp.value = careerState.name;
+                    if (numInp) numInp.value = careerState.number;
+                    if (archSel) archSel.value = careerState.archetype;
+                    if (teamSel && careerState.teamId) teamSel.value = careerState.teamId;
+                    renderCareerUI();
+                    renderDynastyUI();
+                }
+            } catch (e) {}
+        }
+
+        async function saveCareerToCloud() {
+            if (!cloudSystem.ready || !cloudSystem.user) return;
+            try {
+                const { doc, setDoc } = cloudSystem.fs;
+                const ref = doc(cloudSystem.db, 'artifacts', cloudSystem.appId, 'users', cloudSystem.user.uid, 'career', 'profile');
+                await setDoc(ref, {
+                    name: careerState.name,
+                    number: careerState.number,
+                    archetype: careerState.archetype,
+                    teamId: careerState.teamId,
+                    vc: careerState.vc,
+                    fans: careerState.fans,
+                    wins: careerState.wins,
+                    losses: careerState.losses,
+                    gameNum: careerState.gameNum,
+                    stats: careerState.stats,
+                    dynasty: {
+                        clubName: dynastyState.clubName,
+                        collectionIds: dynastyState.collection.map(c => c.id),
+                        lineupIds: dynastyState.lineupIds
+                    },
+                    updatedAt: Date.now()
+                }, { merge: true });
+            } catch (e) {}
+        }
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        let lastTime = performance.now();
+        function animate(now) {
+            requestAnimationFrame(animate);
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+            updateGame(dt);
+            renderer.render(scene, camera);
+        }
+
+        function bootGame() {
+            createArena();
+            createCrowd();
+            renderTeamCards();
+            initCareerSelect();
+            renderDynastyUI();
+            initCloudStorage();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            requestAnimationFrame(animate);
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', bootGame);
+        } else {
+            bootGame();
+        }
+    </script>
+</body>
+</html>
